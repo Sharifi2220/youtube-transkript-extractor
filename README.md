@@ -2,7 +2,7 @@
 
 ## New: TranscriptFlow v0.2.0 — public development preview
 
-[Download the complete Windows source/setup package (ZIP)](https://github.com/Sharifi2220/youtube-transkript-extractor/blob/preview/transcriptflow-v0.2.0/downloads/TranscriptFlow-v0.2.0-public-preview.zip) · [Browse new source code](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/preview/transcriptflow-v0.2.0) · [Download the local web prototype (HTML)](https://github.com/Sharifi2220/youtube-transkript-extractor/blob/preview/transcriptflow-v0.2.0/TranscriptFlow_WEB_WORK.html)
+[Direct download — Windows source/setup package (ZIP, no GitHub account)](https://raw.githubusercontent.com/Sharifi2220/youtube-transkript-extractor/0ccebb957eee3f0fa8e24fb0d0964502f902d923/downloads/TranscriptFlow-v0.2.0-public-preview.zip) · [Browse new source code](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/preview/transcriptflow-v0.2.0) · [Download the local web prototype (HTML)](https://github.com/Sharifi2220/youtube-transkript-extractor/blob/preview/transcriptflow-v0.2.0/TranscriptFlow_WEB_WORK.html)
 
 Unzip, read WINDOWS_SETUP.md and run SETUP_WINDOWS.cmd when ready. This preview is not a Windows-certified installer: no built Setup.exe or final physical Windows acceptance. The HTML prototype works locally with imported text/subtitles and sample data; it does not retrieve YouTube captions online. No live web service is deployed.
 
