@@ -117,7 +117,7 @@ class AdapterTests(unittest.TestCase):
         self.assertTrue(calls[0]['noplaylist'])
         self.assertFalse(calls[0]['writesubtitles'])
         self.assertTrue(calls[0]['writeautomaticsub'])
-        self.assertEqual(calls[0]['subtitleslangs'],['en'])
+        self.assertEqual(calls[0]['subtitleslangs'],['^en$'])
 
     def test_wrong_language_does_not_silently_pass(self):
         class FakeYDL:

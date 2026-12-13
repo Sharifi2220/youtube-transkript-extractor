@@ -1,18 +1,46 @@
-# YouTube Transkript Extractor
+# TranscriptFlow — public development preview
 
-**Öffentliche Quellcode-Vorabversion v0.1.6-dev · Windows-first · lokal · kein Abo / keine Registrierung**
+**v0.2.0-dev — experimental source preview, not a production release.** Windows setup script included; no built, signed or Windows-tested Setup.exe. The web preview supports local text/subtitle import and a demo; pasted YouTube links are validated but not fetched by the web preview.
+
+[Prime Discovery Lab — separate experimental research](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/research/prime-discovery-lab/research/prime-discovery-lab) · [Earlier stable-source line](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/main)
+
+Part of the proposed Grätzl Smart Tools family alongside ErbFlow (inheritance simulator, still in review). No hosted transcription service or ErbFlow public release is claimed.
+
+# TranscriptFlow — v0.2.0-dev (private design candidate)
+
+Working name, not a cleared trademark. Based on the archived v0.1.7-dev test candidate; no changes to the installed or released version. Design reference: ErbFlow WORK 0.15 (13 December 2026), Sand & Graphite, simple guided flow, readable controls and discreet Grätzl Smart Tools branding. Original new icon, SVG/PNG/ICO, no bundled third-party font.
+
+## Try it
+- Windows: extract the ZIP, double-click `SETUP_WINDOWS.cmd` (Python/Tk and pinned dependencies required). See WINDOWS_SETUP.md. Compiled Setup.exe recipe only; not built or signed.
+- Browser: open `TranscriptFlow_WEB_WORK.html`. Four UI languages (DE/EN/FA/AR), responsive layout, local text/subtitle import and demo, copy/export, size control. No server, no account, no online caption retrieval. The link field validates a single YouTube video and offers a link to YouTube; no pretend transcript. Native file dialog language follows browser/OS. Use own or authorized files.
+- Desktop: keeps previous caption and optional local Whisper core, new theme, simplified main workflow, advanced controls folded away. Desktop interface German; Tk can display RTL incorrectly even when copied text is preserved. Browser prototype handles mixed direction better; not a full replacement for desktop yet.
+
+See QA_V020.md for limits and test results. Older QA and code are historical only. Existing requirements pin unchanged. No public deployment or repository release.
+
+---
+
+# YouTube Transkript Extractor — v0.1.7-dev (test candidate)
+
+**Unveröffentlichter Teststand vom 13.12.2026.** Der bisherige veröffentlichte Stand bleibt unverändert. Dieses Paket wurde aus dem aktuellen Drive-UX-Testarchiv v0.1.6 entwickelt; der öffentliche GitHub-Hauptzweig wurde nicht überschrieben.
+
+## Neu in v0.1.7-dev
+- Windows-orientierte Clipboard-Bindings mit eigenem Bindtag, Unicode-Auswahl, Ersatz markierter Links, Rechtsklick und sichtbarem Paste-Knopf. Windows-VK-Fallback für nichtlateinische Tastaturlayouts, AltGr wird nicht absichtlich abgefangen.
+- Lokale Untertitel: UTF-8/16/32 sowie explizite Auswahl verbreiteter Legacy-Codierungen; keine Einschränkung auf Deutsch/Englisch bei verfügbaren YouTube-Spuren. Oberfläche weiterhin Deutsch; visuelle RTL-Darstellung und echte Windows-Eingabe offen.
+- Versionsgetrennte Installation pro Windows-Benutzer mit `SETUP_WINDOWS.cmd`, Desktop-/Startmenü-Verknüpfungen, optionalen interaktiven Python-/Deno-Installationswegen. Siehe [WINDOWS_SETUP.md](WINDOWS_SETUP.md). Keine bestehende Installation wird ersetzt. Kein fertig kompiliertes oder signiertes Setup.exe; Entwicklerrezept in `installer/`.
+- Offline-Tests: siehe `QA_V017.md` und `TEST_RESULTS.txt`. Kein YouTube-Livetest, keine Windows-Abnahme, kein echtes ASR/Modelltest. Die bestehende yt-dlp-Pin bleibt bewusst erhalten, weil kein Live-Installationsvergleich möglich war.
+
+Start: ZIP vollständig entpacken und `SETUP_WINDOWS.cmd` doppelklicken. Alternative: vorhandenes Python 3.11+ mit Tk nutzen und `INSTALL_WINDOWS.bat` / `START_WINDOWS.bat` im entpackten Ordner ausführen.
+
+---
+
+## Historische Dokumentation des v0.1.6-dev Testpakets (nicht aktueller Teststatus)
+### YouTube Transkript Extractor v0.1.6-dev
+
+**Open-Source-Vorabversion v0.1.5-dev · Windows-first · lokal · kein Abo / keine Registrierung**
 
 Ein kleines Desktop-Programm, das vorhandene YouTube-Untertitel abruft, anzeigt, kopiert und als **TXT, SRT oder VTT** speichert. Als **separate optionale Funktion** lassen sich bereits rechtmäßig vorhandene lokale Audio-/Videodateien mit einer eigenen Whisper-Installation transkribieren. Die Verarbeitung läuft auf deinem PC – es gibt keinen Projekt-Cloudserver.
 
 **English:** A small, local-first Windows desktop app for retrieving available YouTube captions, copying text and exporting TXT/SRT/VTT. Optional, user-selected local audio/video transcription using an existing OpenAI Whisper installation (CPU or GPU). No bundled AI model, account, subscription or cloud service.
-
-## Windows-Bedienung (v0.1.6-dev)
-
-Im YouTube-Linkfeld öffnet ein **Rechtsklick** die Befehle **Ausschneiden**, **Kopieren**, **Einfügen** und **Alles markieren**. Im **schreibgeschützten Transkript** stehen **Kopieren**, **Alles markieren** und **Gesamten Text kopieren** bereit. Die Auswahl kann außerdem über `Strg+C/X/V/A` bedient werden; das Kontextmenü ist über `Shift+F10` erreichbar. Im Transkript sind Ausschneiden/Einfügen bewusst gesperrt. Die Schaltflächen **Gesamtes Transkript kopieren**, **Als Markdown speichern** und **TXT/SRT/VTT speichern** befinden sich oberhalb der Vorschau.
-
-Die Markdown-Datei ist ein lokaler UTF-8-Export mit dem erkannten Transkripttext und dem Dateiformat `.md`, etwa für Obsidian. Der Export fragt vor dem Überschreiben einer bereits vorhandenen Datei. Es werden dafür keine zusätzlichen Pakete oder Netzwerkdienste benötigt.
-
-**Hinweis:** `v0.1.6-dev` ist ein frühes öffentliches Quellcode-Prerelease. Die abschließende manuelle Windows-Abnahme mit Maus und Tastatur ist noch nicht abgeschlossen. Der synthetische GUI-Smoke läuft mit `python gui_smoke_context.py`; er ruft weder YouTube noch Medien oder GPU-Modelle ab. Die bestehende Windows-Installation und der alte Tag `v0.1.5-dev` bleiben unverändert.
 
 ## Schnellstart auf Windows
 
@@ -45,45 +73,15 @@ Die Ergebnisse heißen `<Dateiname>.asr.txt`, `.asr.srt`, `.asr.vtt` und `.asr.j
 
 ```powershell
 python -m unittest discover -s tests -v
-python -m compileall -q app.py transcript_core.py local_asr.py windows_context_menu.py gui_smoke_context.py gui_smoke_v014.py gui_smoke_v015.py tests
+python -m compileall -q app.py transcript_core.py local_asr.py tests
 ```
 
 GUI-Smokes (`python gui_smoke_v014.py` und `python gui_smoke_v015.py`) brauchen eine grafische Windows-/Tk-Umgebung. Es gibt keinen automatisierten YouTube-Livezugriff in Tests oder CI. Der GitHub-Workflow führt nur Unit-Tests und Syntaxprüfungen aus.
 
-**Prüfstand:** Das ursprüngliche Projektpaket bestand 60 Unit-Tests und 30 synthetische GUI-Smokes unter Linux. Für diesen öffentlichen Quellstand liefen unter Windows/Python 3.14 und 3.15 jeweils 59 Unit-Tests erfolgreich, ein Symlink-Test wurde mangels Berechtigung übersprungen; 21 Untertitel- und 10 ASR-GUI-Smokes bestanden. Ältere Windows-Praxisbelege betreffen den Untertitelabruf für **ein** zugängliches Video, den Start über eine Desktop-Verknüpfung und GPU-Whisper mit einer **synthetischen** WAV-Datei. Ein Genauigkeitstest mit realem gesprochenem Material und breite Videoabdeckung fehlen. Der öffentliche Quellstand startet mit leerem Linkfeld und speichert lokale ASR-Ausgaben neben der Anwendung; diese Änderungen sind nur durch die genannten Offline-Tests geprüft.
+**Prüfstand vor Veröffentlichung:** 60 lokale Unit-Tests unter Linux bestanden, 30 synthetische GUI-Smokes bestanden. Auf Windows dokumentierte zusätzliche Praxisprüfungen: YouTube-Untertitelabruf für **ein** zugängliches Video, Start über Desktop-Verknüpfung und GPU-Whisper mit einer **synthetischen** WAV-Datei. Unter Windows wurde ein Symlink-Test übersprungen; ein Test mit realem gesprochenem Material und breiter Videoabdeckung bleibt aus. Die frei verfügbare Fassung unterscheidet sich vom ursprünglichen Prüfpaket nur durch Dokumentation und harmlose Texte zum Projektnamen.
 
 ## Lizenzen
 
 **Eigener Quellcode: MIT-Lizenz** (siehe `LICENSE`). Fremde Abhängigkeiten werden **nicht** in diesem Repository gebündelt; sie behalten ihre eigenen Lizenzen. Details in `THIRD_PARTY_NOTICES.md`. Bitte keine fremden Videos/Transkripte, Passwörter, privaten Pfade oder große Modelle in Issues/Commits hochladen.
 
 Beiträge und Fehlermeldungen sind willkommen – siehe `CONTRIBUTING.md` und `SECURITY.md`.
-
-## English guide
-
-**YouTube Transcript Extractor — local-first captions, Windows context menus, one-click copy, Markdown/TXT/SRT/VTT export.** This is an early Windows source-code prerelease, not an installer or `.exe`. The final manual Windows mouse-and-keyboard acceptance test is not yet complete. It retrieves captions when a video makes them available. A separate optional mode transcribes one user-selected local media file with an existing Whisper setup.
-
-### Install and use on Windows
-
-1. Download the repository source ZIP and extract it. Install Python **3.11 or newer** with `tkinter` if it is not already available.
-2. Run `INSTALL_WINDOWS.bat` when you choose to install the pinned `yt-dlp[default]` dependency into this project's `.venv`. The script needs an internet connection; it does not install Deno, Whisper, Torch or FFmpeg. The pinned version is a reproducible starting point, not an automatic update policy.
-3. For YouTube caption retrieval, a compatible JavaScript runtime may be necessary. Follow the current [yt-dlp EJS instructions](https://github.com/yt-dlp/yt-dlp/wiki/EJS); Deno is not bundled. Run `START_WINDOWS.bat`, paste a single YouTube video link, then choose **“Link → Transkript kopieren”**. Select a track manually if needed. Save TXT, SRT or VTT from the preview.
-
-The URL field starts empty. Caption lookup makes network requests to YouTube and may fail because captions are absent, blocked, translated, incomplete or changed upstream. The app does not read browser cookies or download YouTube audio/video. It is not affiliated with YouTube. Respect copyright, permissions and the [YouTube Terms](https://www.youtube.com/t/terms); availability of captions does not grant redistribution rights.
-
-### Optional local Whisper mode
-
-Choose **“Lokale Audiodatei → Whisper-Transkript”** and select one local file you are allowed to process. Provide your own compatible `openai-whisper`, PyTorch and FFmpeg installation and an already cached `base.pt` model. Select that Python interpreter with **“Whisper-Python wählen …”** or set `YTX_ASR_PYTHON`. The app does not download a model or media for this mode. CPU is used unless CUDA is available in the selected runtime. Results go to `TRANSKRIPTE_TESTAUSGABEN` beside the application as TXT/SRT/VTT/JSON; existing ASR output files are not overwritten. Speech recognition and timestamps are estimates and may be wrong.
-
-### Development, privacy and support
-
-Run offline tests with:
-
-```powershell
-python -m unittest discover -s tests -v
-python -m compileall -q app.py transcript_core.py local_asr.py tests
-python gui_smoke_v014.py
-python gui_smoke_v015.py
-python gui_smoke_context.py
-```
-
-The GUI smoke tests need a graphical Tk session and use synthetic fixtures. CI runs unit tests and syntax checks on Windows; it does not fetch live YouTube captions or process real media. Caption retrieval contacts YouTube from your computer. Local Whisper mode processes the chosen file on your computer; this project operates no cloud server. Avoid posting private transcripts, media or local paths in public issues. Use the repository's GitHub Issues tab for ordinary bugs and `SECURITY.md` for sensitive reports. Contributions are described in `CONTRIBUTING.md`. Project code is MIT-licensed; third-party tools keep their own licenses (`THIRD_PARTY_NOTICES.md`).

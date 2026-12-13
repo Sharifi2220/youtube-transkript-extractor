@@ -8,10 +8,13 @@ from dataclasses import dataclass
 from html import unescape, escape
 from pathlib import Path
 import re
+import codecs
+import sys
 from tempfile import TemporaryDirectory
 from urllib.parse import parse_qs, urlsplit
 
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
+LANGUAGE_CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
 TIME = r"(?:\d{1,}:)?\d{2}:\d{2}[.,]\d{3}"
 CUE_TIME = re.compile(rf"^\s*({TIME})\s+-->\s+({TIME})(?:\s+.*)?$")
 INLINE_TIME = re.compile(r"<(?:\d{1,}:)?\d{2}:\d{2}\.\d{3}>")
@@ -100,7 +103,7 @@ def list_caption_options(metadata: dict) -> tuple[CaptionOption, ...]:
     found: list[CaptionOption] = []
     for key, kind in (("subtitles", "manual"), ("automatic_captions", "auto")):
         for language, formats in (metadata.get(key) or {}).items():
-            if not isinstance(language, str) or not language or "live_chat" in language or not isinstance(formats, list):
+            if not isinstance(language, str) or not LANGUAGE_CODE.fullmatch(language) or "live_chat" in language or not isinstance(formats, list):
                 continue
             if _supported(formats):
                 found.append(CaptionOption(language, kind, _is_translation(language, formats, kind)))
@@ -120,7 +123,8 @@ def _ydl_params() -> dict:
               "cachedir": False, "ignoreerrors": False, "ignore_no_formats_error": True,
               "remote_components": []}
     # Keep a portable Deno binary next to app.py without changing system PATH.
-    deno = Path(__file__).resolve().parent / ("deno.exe" if __import__("os").name == "nt" else "deno")
+    runtime_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    deno = runtime_dir / ("deno.exe" if __import__("os").name == "nt" else "deno")
     if deno.is_file():
         params["js_runtimes"] = {"deno": {"path": str(deno)}}
     return params
@@ -244,25 +248,36 @@ def plain_text(cues: list[Cue]) -> str:
     return " ".join(t for _, t in _spoken_pieces(cues)) + "\n" if cues else ""
 
 
-def _read_subtitle(path: Path) -> tuple[str, str]:
+LOCAL_ENCODINGS = ("utf-8", "utf-16", "utf-16-le", "utf-16-be", "utf-32", "cp1252", "cp1256", "cp1251", "cp1253", "cp1254", "cp1255", "cp1258", "cp874", "gb18030", "big5", "shift_jis", "cp949", "iso8859-15")
+
+def _read_subtitle(path: Path, encoding: str = "auto") -> tuple[str, str]:
     if path.stat().st_size > 8 * 1024 * 1024:
         raise TranscriptError("Untertiteldatei zu groß (maximal 8 MB).")
     data = path.read_bytes()
+    if encoding != "auto":
+        if encoding not in LOCAL_ENCODINGS:
+            raise TranscriptError("Nicht unterstützte Zeichencodierung.")
+        try: return data.decode(encoding).lstrip("\ufeff"), encoding
+        except UnicodeError as exc: raise TranscriptError("Datei passt nicht zur gewählten Zeichencodierung.") from exc
+    if data.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        try: return data.decode("utf-32"), "UTF-32"
+        except UnicodeError as exc: raise TranscriptError("Ungültige UTF-32-Datei.") from exc
     if data.startswith((b"\xff\xfe", b"\xfe\xff")):
         try: return data.decode("utf-16"), "UTF-16"
         except UnicodeError as exc: raise TranscriptError("Ungültige UTF-16-Untertiteldatei.") from exc
     try: return data.decode("utf-8-sig"), "UTF-8"
     except UnicodeError:
         # Only for explicit user-selected local files; never silently reinterpret online bytes.
-        return data.decode("cp1252"), "Windows-1252 (Fallback; bitte prüfen)"
+        try: return data.decode("cp1252"), "Windows-1252 (Fallback; bitte prüfen oder Encoding wählen)"
+        except UnicodeError as exc: raise TranscriptError("Zeichencodierung bitte manuell wählen.") from exc
 
 
-def load_subtitle_file_with_encoding(path: str | Path) -> tuple[list[Cue], str]:
+def load_subtitle_file_with_encoding(path: str | Path, *, encoding: str = "auto") -> tuple[list[Cue], str]:
     target = Path(path)
     if target.suffix.lower() not in {".srt", ".vtt"}:
         raise TranscriptError("Bitte eine SRT- oder VTT-Datei wählen.")
     try:
-        raw, encoding = _read_subtitle(target)
+        raw, encoding = _read_subtitle(target, encoding)
     except OSError as exc:
         raise TranscriptError(f"Datei kann nicht gelesen werden: {exc}") from exc
     return parse_subtitles(raw), encoding
@@ -302,7 +317,8 @@ def render_ai_txt(cues: list[Cue], info: VideoInfo | None = None,
                    "Spurtyp: " + ("automatische Untertitel" if option.kind == "auto" else "manuelle Untertitel") +
                    ("; maschinelle Übersetzung" if option.translated else "")]
     header += ["Hinweis: Untertitel können unvollständig oder fehlerhaft sein; Zeitmarken sind ungefähre Cue-Anfänge."]
-    pieces = _spoken_pieces(cues)
+    # Never remove repetitions from manual captions or ASR/local imports.
+    pieces = _spoken_pieces(cues) if option and option.kind == "auto" else [(c.start_ms, c.text.replace("\n", " ")) for c in cues]
     blocks: list[str] = []
     current: list[str] = []
     last_bucket: int | None = None
@@ -324,7 +340,7 @@ def render_ai_txt(cues: list[Cue], info: VideoInfo | None = None,
 
 
 def fetch_subtitles(video: VideoInfo, option: CaptionOption) -> list[Cue]:
-    if option not in video.captions:
+    if option not in video.captions or not LANGUAGE_CODE.fullmatch(option.language) or not VIDEO_ID.fullmatch(video.video_id) or option.kind not in {"manual", "auto"}:
         raise TranscriptError("Untertitelspur ist nicht in der geprüften Videoauswahl.")
     try:
         from yt_dlp import YoutubeDL
@@ -334,7 +350,7 @@ def fetch_subtitles(video: VideoInfo, option: CaptionOption) -> list[Cue]:
         output = Path(directory)
         params = {**_ydl_params(), "overwrites": True,
                   "writesubtitles": option.kind == "manual", "writeautomaticsub": option.kind == "auto",
-                  "subtitleslangs": [option.language], "subtitlesformat": "vtt/srt",
+                  "subtitleslangs": ["^" + re.escape(option.language) + "$"], "subtitlesformat": "vtt/srt",
                   "outtmpl": str(output / "untertitel.%(ext)s")}
         try:
             with YoutubeDL(params) as ydl:
@@ -348,7 +364,7 @@ def fetch_subtitles(video: VideoInfo, option: CaptionOption) -> list[Cue]:
         matches = sorted(p for p in output.iterdir() if p.is_file() and p.suffix.lower() in {".srt", ".vtt"})
         if not matches:
             raise TranscriptError("Keine Untertiteldatei erhalten. Sprache möglicherweise nicht verfügbar oder Zugriff blockiert.")
-        selected = next((p for p in matches if f".{option.language}." in p.name), None)
+        selected = next((p for p in matches if p.name == f"untertitel.{option.language}{p.suffix}"), None)
         if selected is None:
             raise TranscriptError("Die gewählte Untertitelsprache wurde nicht als SRT/VTT gespeichert.")
         if selected.stat().st_size > 8 * 1024 * 1024:

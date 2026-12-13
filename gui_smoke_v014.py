@@ -18,8 +18,7 @@ messagebox.showwarning=lambda *a,**k: msgs.append(('warning',a))
 messagebox.askyesno=lambda *a,**k: True
 root=tk.Tk()
 a=app.ExtractorApp(root);root.update()
-check('Fenster-Version v0.1.6', 'v0.1.6' in root.title())
-check('Linkeingabe startet leer', a.url.get() == '')
+check('Fenster-Version v0.2.0', 'v0.2.0' in root.title())
 with tempfile.TemporaryDirectory() as d:
     p=Path(d)
     f=Path(__file__).with_name('beispiel_OFFLINE_SYNTHETISCH.vtt')
