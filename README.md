@@ -1,5 +1,16 @@
 # YouTube Transkript Extractor
 
+## New: TranscriptFlow v0.2.0 — public development preview
+
+[Download the complete Windows source/setup package (ZIP)](https://github.com/Sharifi2220/youtube-transkript-extractor/blob/preview/transcriptflow-v0.2.0/downloads/TranscriptFlow-v0.2.0-public-preview.zip) · [Browse new source code](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/preview/transcriptflow-v0.2.0) · [Download the local web prototype (HTML)](https://github.com/Sharifi2220/youtube-transkript-extractor/blob/preview/transcriptflow-v0.2.0/TranscriptFlow_WEB_WORK.html)
+
+Unzip, read WINDOWS_SETUP.md and run SETUP_WINDOWS.cmd when ready. This preview is not a Windows-certified installer: no built Setup.exe or final physical Windows acceptance. The HTML prototype works locally with imported text/subtitles and sample data; it does not retrieve YouTube captions online. No live web service is deployed.
+
+**Related work:** Grätzl Smart Tools is a proposed family of free tools, including TranscriptFlow and ErbFlow (inheritance simulator, not publicly released; legal/technical review pending). [Prime Discovery Lab](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/research/prime-discovery-lab/research/prime-discovery-lab) is separate experimental research, not a component of the app.
+
+The existing v0.1.6-dev source prerelease remains available below. See [preview PR #3](https://github.com/Sharifi2220/youtube-transkript-extractor/pull/3) for the open review.
+
+
 **Öffentliche Quellcode-Vorabversion v0.1.6-dev · Windows-first · lokal · kein Abo / keine Registrierung**
 
 Ein kleines Desktop-Programm, das vorhandene YouTube-Untertitel abruft, anzeigt, kopiert und als **TXT, SRT oder VTT** speichert. Als **separate optionale Funktion** lassen sich bereits rechtmäßig vorhandene lokale Audio-/Videodateien mit einer eigenen Whisper-Installation transkribieren. Die Verarbeitung läuft auf deinem PC – es gibt keinen Projekt-Cloudserver.
