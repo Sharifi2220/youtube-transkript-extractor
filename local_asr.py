@@ -184,8 +184,8 @@ def result_payload(result: AsrTranscript, outputs: dict[str, str]) -> dict:
 
 def output_folder(project_dir: Path | None = None) -> Path:
     """Keep ASR exports beside this standalone application."""
-    root = (project_dir or Path(__file__).resolve().parent).resolve()
-    return root / "TRANSKRIPTE_TESTAUSGABEN"
+    runtime_dir = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+    return (project_dir or runtime_dir).resolve() / "TRANSKRIPTE_TESTAUSGABEN"
 
 
 def main(argv=None) -> int:

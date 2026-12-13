@@ -12,17 +12,19 @@ import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
 from windows_context_menu import ContextMenu
+import theme
 from local_asr import ASR_MARKER, ai_text, AsrTranscript, output_folder, verify_source
 from transcript_core import (CaptionOption, Cue, VideoInfo, TranscriptError,
     fetch_subtitles, get_video_info, load_subtitle_file_with_encoding,
-    make_srt, make_vtt, normalize_youtube_url, render_ai_txt, retrieve_best)
+    make_srt, make_vtt, normalize_youtube_url, render_ai_txt, retrieve_best, LOCAL_ENCODINGS)
 
 class ExtractorApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        root.title("YouTube-Transkript-Extractor v0.1.6-dev")
-        root.geometry("900x680")
-        root.minsize(710, 520)
+        root.title("TranscriptFlow v0.2.0-dev")
+        theme.apply(root)
+        root.geometry("960x760")
+        root.minsize(760, 580)
         self.events: Queue = Queue()
         self.info: VideoInfo | None = None
         self.cues: list[Cue] = []
@@ -30,57 +32,82 @@ class ExtractorApp:
         self.text = ""
         self.local_name = ""
         self.current_url = ""
-        self.asr_python = os.environ.get("YTX_ASR_PYTHON", sys.executable)
+        self.asr_python = os.environ.get("YTX_ASR_PYTHON", "" if getattr(sys, "frozen", False) else sys.executable)
         self.url = tk.StringVar(value="")
         self.selection = tk.StringVar()
-        self.status = tk.StringVar(value="Link einfügen und den großen Knopf anklicken. Oder SRT/VTT lokal öffnen.")
+        self.status = tk.StringVar(value="Bereit. Link einfügen oder eine lokale Datei öffnen.")
         self._busy = False
         self._construct()
+        self.root.after_idle(self.url_entry.focus_set)
         self.root.after(100, self._poll)
 
     def _construct(self):
-        pane = ttk.Frame(self.root, padding=15); pane.pack(fill="both", expand=True)
-        ttk.Label(pane, text="YouTube-Transkript-Extractor", font=("Segoe UI", 16, "bold")).pack(anchor="w", pady=(0, 8))
-        ttk.Label(pane, text="Untertitel zuerst · optional lokale Whisper-Audiotranskription · kein YouTube-Audiodownload").pack(anchor="w")
-        top = ttk.Frame(pane); top.pack(fill="x", pady=(14, 8))
-        ttk.Label(top, text="Video:").pack(side="left")
-        self.url_entry = ttk.Entry(top, textvariable=self.url)
-        self.url_entry.pack(side="left", fill="x", expand=True, padx=8)
-        self.url_entry.configure(exportselection=False)
-        self.url_context = ContextMenu(self.url_entry)
-        one = ttk.Frame(pane); one.pack(fill="x", pady=(0, 9))
-        self.quick_button = ttk.Button(one, text="Link → Transkript kopieren", command=self.quick)
+        pane = ttk.Frame(self.root, padding=20); pane.pack(fill="both", expand=True)
+        head = ttk.Frame(pane); head.pack(fill="x", pady=(0,12))
+        if hasattr(self.root, "_tf_icon"):
+            self.header_icon = self.root._tf_icon.subsample(8,8)
+            ttk.Label(head,image=self.header_icon).pack(side="left",padx=(0,10))
+        ttk.Label(head,text="TranscriptFlow",font=("Segoe UI",21,"bold")).pack(side="left")
+        ttk.Label(head,text="Grätzl Smart Tools",style="Muted.TLabel").pack(side="right")
+        ttk.Label(pane,text="Video oder Audio als Text",font=("Segoe UI",15,"bold")).pack(anchor="w")
+        ttk.Label(pane,text="Link einfügen. Transkript erhalten. Kopieren oder speichern.",style="Muted.TLabel").pack(anchor="w",pady=(0,10))
+        top = ttk.Frame(pane); top.pack(fill="x",pady=(0,7))
+        ttk.Label(top,text="YouTube-Link").pack(side="left")
+        self.url_entry=ttk.Entry(top,textvariable=self.url,exportselection=False)
+        self.url_entry.pack(side="left",fill="x",expand=True,padx=10)
+        self.url_context=ContextMenu(self.url_entry,single_line=True); self.link_context=self.url_context
+        ttk.Button(top,text="Einfügen",command=self.paste_link).pack(side="left")
+        self.url_entry.bind("<Return>",lambda event: self.quick())
+        one=ttk.Frame(pane); one.pack(fill="x",pady=(0,9))
+        self.quick_button=ttk.Button(one,text="Transkript holen & kopieren",command=self.quick,style="Primary.TButton")
         self.quick_button.pack(side="left")
-        self.open_button = ttk.Button(one, text="Lokale SRT/VTT öffnen", command=self.open_local)
-        self.open_button.pack(side="left", padx=(10, 0))
-        audio = ttk.Frame(pane); audio.pack(fill="x", pady=(0, 9))
-        self.audio_button = ttk.Button(audio, text="Lokale Audiodatei → Whisper-Transkript", command=self.open_audio)
-        self.audio_button.pack(side="left")
-        self.python_button = ttk.Button(audio, text="Whisper-Python wählen …", command=self.choose_asr_python)
-        self.python_button.pack(side="left", padx=(10, 0))
-        second = ttk.LabelFrame(pane, text="Optional: Untertitelspur gezielt wählen", padding=(8, 7))
-        second.pack(fill="x", pady=(0, 8))
-        self.search_button = ttk.Button(second, text="Spuren suchen", command=self.search)
-        self.search_button.pack(side="left")
-        self.tracks = ttk.Combobox(second, state="readonly", textvariable=self.selection, width=38)
-        self.tracks.pack(side="left", padx=8)
-        self.fetch_button = ttk.Button(second, text="Gewählte Spur laden", command=self.fetch, state="disabled")
-        self.fetch_button.pack(side="left")
-        # These actions remain visible above the scrolling transcript pane.
-        btns = ttk.Frame(pane); btns.pack(fill="x", pady=(0, 8))
-        self.copy_button = ttk.Button(btns, text="Gesamtes Transkript kopieren", command=self.copy, state="disabled")
-        self.copy_button.pack(side="left")
-        self.markdown_button = ttk.Button(btns, text="Als Markdown speichern", command=self.save_markdown, state="disabled")
-        self.markdown_button.pack(side="left", padx=8)
-        self.save_button = ttk.Button(btns, text="Speichern (TXT / SRT / VTT)", command=self.save, state="disabled")
-        self.save_button.pack(side="left")
-        body = ttk.Frame(pane); body.pack(fill="both", expand=True)
-        self.preview = tk.Text(body, wrap="word", font=("Segoe UI", 10), undo=False)
-        sb = ttk.Scrollbar(body, orient="vertical", command=self.preview.yview)
-        self.preview.configure(yscrollcommand=sb.set, state="disabled", exportselection=False)
-        self.preview_context = ContextMenu(self.preview, readonly=True)
-        self.preview.pack(side="left", fill="both", expand=True); sb.pack(side="left", fill="y")
-        ttk.Label(pane, textvariable=self.status, wraplength=850, foreground="#355681").pack(fill="x", anchor="w")
+        self.open_button=ttk.Button(one,text="Untertiteldatei öffnen",command=self.open_local); self.open_button.pack(side="left",padx=8)
+        self.audio_button=ttk.Button(one,text="Audio / Video lokal",command=self.open_audio); self.audio_button.pack(side="left")
+        self.advanced_visible=False
+        self.advanced_button=ttk.Button(one,text="Optionen +",command=self.toggle_options); self.advanced_button.pack(side="right")
+        self.advanced=ttk.LabelFrame(pane,text="Sprache, Untertitel und lokale Spracherkennung",padding=8)
+        second=ttk.Frame(self.advanced); second.pack(fill="x")
+        self.search_button=ttk.Button(second,text="Spuren suchen",command=self.search); self.search_button.pack(side="left")
+        self.tracks=ttk.Combobox(second,state="readonly",textvariable=self.selection,width=28); self.tracks.pack(side="left",fill="x",expand=True,padx=8)
+        self.fetch_button=ttk.Button(second,text="Spur laden",command=self.fetch,state="disabled"); self.fetch_button.pack(side="left")
+        encoding_row=ttk.Frame(self.advanced); encoding_row.pack(fill="x",pady=(5,0))
+        ttk.Label(encoding_row,text="Dateikodierung:").pack(side="left")
+        self.encoding=tk.StringVar(value="auto")
+        ttk.Combobox(encoding_row,textvariable=self.encoding,values=("auto",*LOCAL_ENCODINGS),state="readonly",width=15).pack(side="left",padx=6)
+        self.python_button=ttk.Button(encoding_row,text="Whisper-Python wählen …",command=self.choose_asr_python); self.python_button.pack(side="left")
+        btns=ttk.Frame(pane); btns.pack(fill="x",pady=(7,8)); self.result_bar=btns
+        ttk.Label(btns,text="Transkript",font=("Segoe UI",14,"bold")).pack(side="left",padx=(0,12))
+        self.copy_button=ttk.Button(btns,text="Alles kopieren",command=self.copy,state="disabled"); self.copy_button.pack(side="left")
+        self.markdown_button=ttk.Button(btns,text="Markdown",command=self.save_markdown,state="disabled"); self.markdown_button.pack(side="left",padx=5)
+        self.save_button=ttk.Button(btns,text="Speichern",command=self.save,state="disabled"); self.save_button.pack(side="left")
+        self.preview_size=11
+        ttk.Button(btns,text="A+",width=4,command=lambda:self.resize_text(1)).pack(side="right")
+        ttk.Button(btns,text="A−",width=4,command=lambda:self.resize_text(-1)).pack(side="right",padx=4)
+        footer=ttk.Frame(pane); footer.pack(side="bottom",fill="x",pady=(8,0))
+        body=ttk.Frame(pane); body.pack(fill="both",expand=True)
+        self.preview=tk.Text(body,wrap="word",font=("Segoe UI",self.preview_size),undo=False,background=theme.WHITE,foreground=theme.INK,padx=14,pady=12,highlightthickness=1,highlightbackground=theme.LINE,highlightcolor=theme.FOCUS,selectbackground=theme.FOCUS,selectforeground=theme.WHITE)
+        sb=ttk.Scrollbar(body,orient="vertical",command=self.preview.yview)
+        self.preview.configure(yscrollcommand=sb.set,state="disabled",exportselection=False)
+        self.preview_context=ContextMenu(self.preview,readonly=True)
+        self.preview.pack(side="left",fill="both",expand=True); sb.pack(side="left",fill="y")
+        ttk.Label(footer,textvariable=self.status,wraplength=680,foreground=theme.INK).pack(fill="x",anchor="w")
+        ttk.Label(footer,text="Ohne Konto · lokale Dateien bleiben lokal · YouTube-Abruf online",style="Muted.TLabel").pack(anchor="w")
+
+    def toggle_options(self):
+        self.advanced_visible=not self.advanced_visible
+        if self.advanced_visible:
+            self.advanced.pack(fill="x",before=self.result_bar,pady=(0,5))
+        else:
+            self.advanced.pack_forget()
+        self.advanced_button.configure(text="Optionen −" if self.advanced_visible else "Optionen +")
+
+    def resize_text(self,delta):
+        self.preview_size=max(10,min(24,self.preview_size+delta))
+        self.preview.configure(font=("Segoe UI",self.preview_size))
+
+    def paste_link(self):
+        self.url_context.select_all()
+        self.url_context.paste()
 
     def _show_preview(self, content: str):
         self.preview.config(state="normal")
@@ -117,7 +144,7 @@ class ExtractorApp:
         path = filedialog.askopenfilename(title="Lokale Untertiteldatei öffnen",
             filetypes=[("Untertitel", "*.srt *.vtt"), ("SRT", "*.srt"), ("WebVTT", "*.vtt")])
         if not path: return
-        try: cues, encoding = load_subtitle_file_with_encoding(path)
+        try: cues, encoding = load_subtitle_file_with_encoding(path, encoding=self.encoding.get())
         except TranscriptError as exc:
             messagebox.showerror("Datei öffnen", str(exc)); return
         self._reset()
@@ -159,6 +186,9 @@ class ExtractorApp:
 
     def open_audio(self):
         if self._busy: return
+        if not self.asr_python:
+            self.choose_asr_python()
+            if not self.asr_python: return
         media = filedialog.askopenfilename(title="Bereits vorhandene, zulässig nutzbare lokale Mediendatei wählen",
             filetypes=[("Mediendateien", "*.wav *.mp3 *.m4a *.mp4 *.webm *.flac *.ogg *.opus *.aac *.wma *.mkv *.mov"),
                        ("Alle Dateien", "*.*")])

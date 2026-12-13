@@ -143,10 +143,10 @@ class AsrTests(unittest.TestCase):
         self.assertEqual(list((self.root/'out').iterdir()),[])
 
     def test_output_folder_project_relative(self):
-        unpacked=self.root/'Unpacked';unpacked.mkdir()
-        self.assertEqual(a.output_folder(unpacked),unpacked.resolve()/'TRANSKRIPTE_TESTAUSGABEN')
-        nested=self.root/'workspace'/'Unpacked';nested.mkdir(parents=True)
-        self.assertEqual(a.output_folder(nested),nested.resolve()/'TRANSKRIPTE_TESTAUSGABEN')
+        testbase=self.root/'03_PROTOTYP_UND_TESTS'/'Unpacked';testbase.mkdir(parents=True)
+        self.assertEqual(a.output_folder(testbase),testbase/'TRANSKRIPTE_TESTAUSGABEN')
+        unrelated=self.root/'Unpacked';unrelated.mkdir()
+        self.assertEqual(a.output_folder(unrelated),unrelated/'TRANSKRIPTE_TESTAUSGABEN')
 
     def test_payload_serializable_and_exact(self):
         r,_=self.run_fake()
