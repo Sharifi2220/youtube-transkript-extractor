@@ -15,3 +15,7 @@ python experiments/gfn_screen.py --n 8 --start 2 --count 100 --tmax 100
 ```
 
 Source code from this independent project is intended for open-source publication under the host's MIT license, subject to owner approval and third-party rights; no external source code is bundled.
+
+## Related tools
+
+[TranscriptFlow public development preview](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/preview/transcriptflow-v0.2.0) and [repository overview](https://github.com/Sharifi2220/youtube-transkript-extractor). These are independent projects; no shared application or mathematical runtime. Only non-sensitive research is public.
