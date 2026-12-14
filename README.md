@@ -16,6 +16,12 @@
 
 ---
 
+## New development preview – 0.4.6
+
+[Multilingual source preview (12 interface languages)](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/preview/transcriptflow-v0.4.6). The new Windows build is undergoing separate owner acceptance. The tested 0.4.5 public download above remains available.
+
+---
+
 ## Historical documentation / Historische Dokumentation (older source versions)
 
 ## New: TranscriptFlow v0.2.0 — public development preview
