@@ -1,4 +1,22 @@
-# YouTube Transkript Extractor
+# TranscriptFlow – Grätzl Smart Tools
+
+**Grätzl Haustechnik · Wien · Technik, die hält.**
+
+## Windows download – TranscriptFlow 0.4.5 (14 December 2026)
+
+[**Download Windows installer (64-bit)**](https://github.com/Sharifi2220/youtube-transkript-extractor/raw/download/transcriptflow-v0.4.5/TranscriptFlow-Setup-v0.4.5-x64.exe) · [Installation and checksum / Installation und Prüfsumme](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/download/transcriptflow-v0.4.5) · [Source and build documentation / Quellcode für Entwickler](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/preview/transcriptflow-v0.4.5)
+
+**For users:** Free, local-first Windows tool for available authorized YouTube captions, local audio/video transcription, document text import, optional translation, and export. No project account or subscription. Optional speech/translation packages are downloaded as needed. Internet is required for YouTube and initial setup. The owner reports successful installation and testing of key features on his own Windows computer. Public test download; independent full Windows acceptance and optional dependency/model licensing/security review remain open. The installer is unsigned; do not bypass security warnings.
+
+**Für Anwender:** Kostenloses Windows-Werkzeug für verfügbare berechtigte YouTube-Untertitel, lokale Audio-/Videotranskription, Dokumenttext, optionale Übersetzung und Export. Kein Konto oder Abo. Optionale Sprachmodelle werden bei Bedarf eingerichtet. Der Eigentümer hat die Installation und die wichtigsten Funktionen auf seinem Windows-PC erfolgreich selbst getestet. Öffentlicher Testdownload, keine stabile Freigabe; digitale Signatur und vollständige unabhängige Abnahme fehlen.
+
+**For developers / Für Entwickler:** The original 0.4.5 source and build instructions are in the linked source-preview branch. MIT for original project code; third-party and brand assets retain their own rights. The main branch's older source remains unchanged.
+
+[Grätzl Haustechnik](https://graetzl-haustechnik.at/)
+
+---
+
+## Historical documentation / Historische Dokumentation (older source versions)
 
 ## New: TranscriptFlow v0.2.0 — public development preview
 
