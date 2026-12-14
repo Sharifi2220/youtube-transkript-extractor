@@ -1,7 +1,0 @@
-__pycache__/
-*.py[cod]
-.venv/
-builder/payload.zip
-builder/*.syso
-*.exe
-*.log
