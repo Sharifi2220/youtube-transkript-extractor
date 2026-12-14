@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))
 MAX=52*1024*1024
-STATIC={'/':('index.html','text/html; charset=utf-8'),'/ui.js':('ui.js','text/javascript; charset=utf-8'),'/style.css':('style.css','text/css; charset=utf-8'),'/graetzl-logo.svg':('graetzl-logo.svg','image/svg+xml'),'/graetzl-logo-print.svg':('graetzl-logo-print.svg','image/svg+xml'),'/graetzl-signet.svg':('graetzl-signet.svg','image/svg+xml'),'/transcriptflow.ico':('transcriptflow.ico','image/x-icon')}
+STATIC={'/':('index.html','text/html; charset=utf-8'),'/ui.js':('ui.js','text/javascript; charset=utf-8'),'/i18n.js':('i18n.js','text/javascript; charset=utf-8'),'/locales.json':('locales.json','application/json; charset=utf-8'),'/style.css':('style.css','text/css; charset=utf-8'),'/graetzl-logo.svg':('graetzl-logo.svg','image/svg+xml'),'/graetzl-logo-print.svg':('graetzl-logo-print.svg','image/svg+xml'),'/graetzl-signet.svg':('graetzl-signet.svg','image/svg+xml'),'/transcriptflow.ico':('transcriptflow.ico','image/x-icon')}
 
 def diagnostic():
     from transcript_core import _ydl_params
@@ -18,7 +18,7 @@ def diagnostic():
     if deno:
         try:dv=subprocess.check_output([deno,'--version'],timeout=5,text=True,errors='replace',creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)).splitlines()[0]
         except Exception:dv='gefunden, Start fehlgeschlagen'
-    return {'version':'0.4.5-dev','yt_dlp':version('yt-dlp'),'ejs':version('yt-dlp-ejs'),'deno':dv}
+    return {'version':'0.4.6-dev','yt_dlp':version('yt-dlp'),'ejs':version('yt-dlp-ejs'),'deno':dv}
 
 class Server(ThreadingHTTPServer):
     daemon_threads=True
@@ -42,6 +42,17 @@ class Handler(BaseHTTPRequestHandler):
         if not self.host_ok() or self.headers.get('Origin')!=self.server.origin or not secrets.compare_digest(self.headers.get('X-Session',''),self.server.token):return self.js(403,{'error':'Forbidden'})
         self.server.last=time.monotonic()
         if self.path=='/api/ping':return self.js(200,{'ok':True})
+        if self.path=='/api/ui-language':
+            from ui_preferences import read_language,save_language
+            try:
+                n=int(self.headers.get('Content-Length','0'))
+                if not 0<n<=256 or self.headers.get('Content-Type')!='application/json':raise ValueError()
+                req=json.loads(self.rfile.read(n))
+                if not isinstance(req,dict) or set(req)-{'language'}:raise ValueError()
+                if 'language' in req:save_language(req['language'])
+                return self.js(200,{'language':read_language()})
+            except (ValueError,TypeError):return self.js(400,{'error':'Invalid interface language'})
+            except OSError:return self.js(500,{'error':'Language preference could not be saved.'})
         if self.path=='/api/diagnostic':return self.js(200,diagnostic())
         if self.path=='/api/progress':
             try:
@@ -104,9 +115,12 @@ class Handler(BaseHTTPRequestHandler):
             flags=subprocess.CREATE_NO_WINDOW if os.name=='nt' else 0
             extra={}
             if req['kind']=='media':
+                from ui_preferences import LANGUAGES
+                lang=req.get('ui_language','de')
+                if not isinstance(lang,str) or lang not in LANGUAGES:lang='en'
                 work=tempfile.TemporaryDirectory(prefix='TranscriptFlow-job-')
                 path=Path(work.name)/'progress.txt'
-                extra['env']={**os.environ,'TF_PROGRESS_FILE':str(path)}
+                extra['env']={**os.environ,'TF_PROGRESS_FILE':str(path),'TF_UI_LANG':lang}
             with self.server.job_lock:
                 if work:self.server.progress_path=path
                 if self.server.cancelled:p=None

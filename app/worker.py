@@ -35,9 +35,10 @@ def result(cues, text, title, source, tracks=(), selected=0):
 def pick_file():
     import tkinter as tk
     from tkinter import filedialog
+    from ui_preferences import native_text
     root=tk.Tk(); root.withdraw(); root.attributes('-topmost',True)
     try:
-        return filedialog.askopenfilename(parent=root,title='Audio oder Video wählen',filetypes=[('Audio/Video','*.mp3 *.wav *.mp4 *.m4a *.webm *.flac *.ogg *.opus *.aac *.wma *.mkv *.mov')])
+        return filedialog.askopenfilename(parent=root,title=native_text('Audio oder Video wählen'),filetypes=[('Audio/Video','*.mp3 *.wav *.mp4 *.m4a *.webm *.flac *.ogg *.opus *.aac *.wma *.mkv *.mov')])
     finally: root.destroy()
 
 def perform(req):

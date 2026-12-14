@@ -1,4 +1,4 @@
-# TranscriptFlow 0.4.5-dev – private Windows test candidate
+# TranscriptFlow 0.4.6-dev – private Windows test candidate
 
 Grätzl Smart Tools · Technik, die hält. Original logo and Sand & Graphite light/dark/system themes retained. One retrieval action accepts an edited field or a newly copied YouTube link; Enter submits the field. The original is never replaced by a translation. A successful new source clears its associated translation; failed/cancelled retrieval preserves both. One previous source and its matching translation can be restored while the session is open.
 

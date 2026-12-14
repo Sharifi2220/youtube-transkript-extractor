@@ -73,4 +73,4 @@ class UpgradeTests(unittest.TestCase):
 
  def test_repair_only_recognizes_exact_version_path(self):
   from setup_windows import SHORTCUT_SCRIPT
-  self.assertIn("4\\.[012345]",SHORTCUT_SCRIPT);self.assertIn("StartsWith($appRoot",SHORTCUT_SCRIPT);self.assertIn("$shortcut.Arguments -eq",SHORTCUT_SCRIPT);self.assertIn(".lnk.bak",SHORTCUT_SCRIPT);self.assertIn("Startziel fehlt",SHORTCUT_SCRIPT)
+  self.assertIn("4\\.[0123456]",SHORTCUT_SCRIPT);self.assertIn("StartsWith($appRoot",SHORTCUT_SCRIPT);self.assertIn("$shortcut.Arguments -eq",SHORTCUT_SCRIPT);self.assertIn(".lnk.bak",SHORTCUT_SCRIPT);self.assertIn("Startziel fehlt",SHORTCUT_SCRIPT)

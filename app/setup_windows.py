@@ -13,13 +13,13 @@ import base64
 import traceback
 from dataclasses import dataclass
 
-VERSION = '0.4.5-dev'
+VERSION = '0.4.6-dev'
 # Explicit trusted extracted source, required with Python -I.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 APP = 'TranscriptFlow'
 FILES = ('setup_windows.py','modern_app.py','worker.py','transcript_core.py','local_asr.py','local_translate.py','speech_setup.py','local_documents.py',
          'requirements.txt','LICENSE','THIRD_PARTY_NOTICES.md','README.md','WINDOWS_SETUP.md',
-         'beispiel_OFFLINE_SYNTHETISCH.vtt','index.html','ui.js','style.css','transcriptflow.ico',
+         'beispiel_OFFLINE_SYNTHETISCH.vtt','index.html','ui.js','i18n.js','locales.json','ui_preferences.py','style.css','transcriptflow.ico',
          'graetzl-logo.svg','graetzl-signet.svg','graetzl-logo-print.svg')
 
 
@@ -67,7 +67,7 @@ def reparse(path):
 def recognized_version(path):
     name=path.name
     if path.parent.name == APP:
-        m=re.fullmatch(r'(0\.(?:2\.0|3\.[012]|4\.[012345])-dev)(?:-reinstall-[0-9a-f]{12})?',name)
+        m=re.fullmatch(r'(0\.(?:2\.0|3\.[012]|4\.[0123456])-dev)(?:-reinstall-[0-9a-f]{12})?',name)
     elif path.parent.name=='YouTube-Transkript-Extractor':
         m=re.fullmatch(r'(0\.1\.7-dev)',name)
     else:
@@ -147,7 +147,7 @@ function IsOwned($shortcut) {
   $appRoot = Split-Path $env:YTX_HOME -Parent
   if ($t -and $t.StartsWith($appRoot + '\',[StringComparison]::OrdinalIgnoreCase)) {
     $relative = $t.Substring($appRoot.Length + 1)
-    if ($relative -match '^0\.(?:2\.0|3\.[012]|4\.[012345])-dev(?:-reinstall-[0-9a-f]{12})?\\\.venv\\Scripts\\pythonw\.exe$') {
+    if ($relative -match '^0\.(?:2\.0|3\.[012]|4\.[0123456])-dev(?:-reinstall-[0-9a-f]{12})?\\\.venv\\Scripts\\pythonw\.exe$') {
       $r = Split-Path (Split-Path (Split-Path $t -Parent) -Parent) -Parent
       if ($shortcut.Arguments -eq ('"' + (Join-Path $r 'modern_app.py') + '"') -or $shortcut.Arguments -eq ('"' + (Join-Path $r 'app.py') + '"')) { return $true }
     }

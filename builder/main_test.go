@@ -86,14 +86,14 @@ func TestFinishFailure(t *testing.T) {
 }
 func TestLaunchPath(t *testing.T) {
 	base := t.TempDir()
-	target := filepath.Join(base, "Programs", "TranscriptFlow", "0.4.5-dev")
+	target := filepath.Join(base, "Programs", "TranscriptFlow", "0.4.6-dev")
 	if _, e := verifiedLaunchPath(base, target); e == nil {
 		t.Fatal("accepted missing installation")
 	}
 	if e := os.MkdirAll(filepath.Join(target, ".venv", "Scripts"), 0700); e != nil {
 		t.Fatal(e)
 	}
-	for n, v := range map[string]string{"INSTALL_OK.txt": "0.4.5-dev\n", "modern_app.py": "test", filepath.Join(".venv", "Scripts", "pythonw.exe"): "test"} {
+	for n, v := range map[string]string{"INSTALL_OK.txt": "0.4.6-dev\n", "modern_app.py": "test", filepath.Join(".venv", "Scripts", "pythonw.exe"): "test"} {
 		if e := os.WriteFile(filepath.Join(target, n), []byte(v), 0600); e != nil {
 			t.Fatal(e)
 		}

@@ -1,33 +1,23 @@
-# TranscriptFlow 0.4.5-dev
+# TranscriptFlow 0.4.6-dev – multilingual source preview
 
-**Public source preview / Öffentliche Quellcode-Vorschau — 14 December 2026. Not a stable release.**
+**Grätzl Smart Tools · Grätzl Haustechnik, Wien · Technik, die hält.**
 
-Grätzl Smart Tools — Technik, die hält.
+[Windows download 0.4.5 (owner-tested)](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/download/transcriptflow-v0.4.5) · [Grätzl Haustechnik](https://graetzl-haustechnik.at/)
 
-TranscriptFlow is a local-first Windows-oriented application for retrieving available, authorized YouTube captions, transcribing locally selected audio/video, extracting text from documents and optionally translating text. The application does not operate a hosted transcription service.
+## For users / Für Anwender
 
-## Funktionen / Features
+Free, local-first Windows tool for available authorized YouTube captions, local audio/video transcription, TXT/Markdown/DOCX/PDF text import, optional translation, and export. No project account or subscription. Internet is needed for YouTube and initial dependency/model installation; local files stay on the device. The interface language menu supports Deutsch, English, فارسی, العربية, Türkçe, Español, Français, Italiano, Português, Polski, Українська and हिन्दी. The browser locale is used initially (English fallback); a chosen language is stored locally. The interface language is separate from the source and translation language. Existing texts and selections remain intact. Some uncommon error messages use English fallback; native Windows setup/system buttons follow the existing German/OS-language behavior. The Grätzl brand and format/technology names are retained.
 
-- Eine Hauptaktion für YouTube-Untertitel; lokale Untertiteldateien bleiben unabhängig nutzbar.
-- Lokale Audio-/Videotranskription mit optionalem Faster-Whisper-Setup nach ausdrücklicher Bestätigung. Das Sprachmodell wird erst bei Bedarf heruntergeladen; keine manuelle Auswahl einer Whisper-Python-Umgebung nötig.
-- TXT, Markdown, DOCX-Haupttext und PDF-Textschichten lokal einlesen (keine OCR, keine Layout-Reproduktion).
-- Original und optionale Übersetzung getrennt anzeigen, kopieren und gemeinsam exportieren; Sprachverfügbarkeit und Qualität hängen vom Gerät und Modell ab.
-- PDF über den Druckdialog, TXT/MD und bei echten Zeitmarken SRT/VTT; grafisches Windows-Setup und Reparatur der Desktop-Verknüpfung.
+Kostenloses Windows-Werkzeug für verfügbare berechtigte YouTube-Untertitel, lokale Audio-/Videotranskription, Dokumenttext, optionale Übersetzung und Export. Zwölf Oberflächensprachen über ein Menü; Persisch und Arabisch rechts nach links. Keine neuen Sprachmodelle für die Oberfläche. Die Sprachauswahl bleibt lokal gespeichert. Einzelne seltene Fehlermeldungen nutzen englischen Rückfalltext. Der Windows-Setup-Dialog ist weiterhin deutsch; native Systemtasten richten sich nach Windows. Die Version 0.4.6 ist ein neuer Entwicklungs- und Teststand, keine stabile Freigabe. Die auf dem Nutzer-PC erfolgreich erprobte Version 0.4.5 bleibt separat verfügbar.
 
-## Source and build
+## For developers / Für Entwickler
 
-The versioned [app](app/) and [builder](builder/) directories contain the 45 unchanged source/build files of the development candidate. [SHA-256 source manifest](SOURCE_SHA256SUMS.txt) covers these files. The original candidate documentation in those directories is retained verbatim; references to a private EXE are historical instructions for the separately tested build, **not an EXE offered by this public branch**.
+The 0.4.6 source builds on the verified 0.4.5 preview. The main HTML/JavaScript controls are localized using `app/locales.json`, `app/i18n.js` and `app/ui_preferences.py`; no new network service or translation package is needed. The Python backend stores only a validated interface-language preference. The app retains the original processing engines, export formats, and installer recovery behavior. Existing embedded application documentation is historical; references to a German-only interface are superseded by this README.
 
-For developers: consult [application notes](app/README.md) and [Windows setup](app/WINDOWS_SETUP.md). From a source checkout, Python is needed for the build scripts. Run `python builder/build_payload.py` and `python builder/make_resources.py` before compiling the Windows GUI bootstrapper in `builder/` with the Go toolchain; use a supported toolchain, review dependencies and signing before distribution. The generated payload/resource files are not tracked here. No compiled installer, model weights, user recordings, private logs, external dependency binaries or credentials are provided.
+Build: `python builder/build_payload.py`, then `python builder/make_resources.py`, then from `builder/` use Go to build the Windows x64 GUI bootstrapper. From `app/`, run `python -m unittest discover -s tests -v` and `python browser_check.py` (Chromium/Playwright). From `builder/`, run `go test -v ./...`. See [Windows setup](app/WINDOWS_SETUP.md) and [third-party notices](app/THIRD_PARTY_NOTICES.md). The source integrity manifest covers all 49 source/build files; generated payload and installer are not in the source branch.
 
 ## Verification and limitations
 
-The candidate's recorded development checks: 149 Python tests, 58 Chromium checks and 7 Go tests passed; the x64 GUI build was reproducible and 21 payload files matched. These are development results, not an independent public Windows acceptance. Provider/model download, translation, clipboard/share and native shell scenarios were partly simulated; PDF extraction used pypdf 5.9.0 in the test environment, not the pinned target 7.3.1. Real Windows install/upgrade/uninstall, shortcuts, model download and inference, language quality, accessibility, dependency/model licensing and security review, and code signing remain open.
+152 Python tests, 130 Chromium checks and 7 Go tests passed in the development environment. The browser checks used the actual local UI and document import, with external providers, optional models, native sharing and shortcut handling simulated. All 12 language selections preserve existing original/translated text, export selection and target language; layout widths 320, 768 and 1366 pixels checked for each. The 24 payload files matched the built installer. Real Windows acceptance, native OS dialogs, screen-reader use, model/language quality, optional dependency/model licence and security review and signing remain open. The 0.4.6 installer is intended for private Windows testing, not public general-user distribution. No digital signature. Do not bypass security warnings.
 
-Use only media and documents you are authorized to process. Respect provider terms and rate limits. Do not bypass Windows security warnings. This preview is intended for code review and development, not as a recommended general-user installer.
-
-## License and brand
-
-Original project code is provided under the [MIT license](app/LICENSE). Grätzl logos, signet, claim and associated brand assets remain owner-controlled; their inclusion for display in this authorized source preview is not a grant of trademark or asset reuse rights. See [third-party notices](app/THIRD_PARTY_NOTICES.md). Third-party libraries and models remain subject to their own terms. No new license is granted for those components.
-
-The repository's main branch and earlier releases are unchanged.
+Original code MIT; brand and third-party assets retain their own rights/terms. No user media, transcript outputs, credentials, or model weights are included.

@@ -30,7 +30,7 @@ class ModernTests(unittest.TestCase):
  def test_untrusted_url(self):self.assertEqual(self.post('run',{'kind':'youtube','url':'http://127.0.0.1:8080/'})[0],400)
  def test_static(self):
   with urllib.request.urlopen(self.s.origin+'/') as r:self.assertIn(b'TranscriptFlow',r.read());self.assertIn("frame-ancestors 'none'",r.headers['Content-Security-Policy'])
- def test_diagnostics(self):self.assertEqual(self.post('diagnostic')[1]['version'],'0.4.5-dev')
+ def test_diagnostics(self):self.assertEqual(self.post('diagnostic')[1]['version'],'0.4.6-dev')
 
  def test_two_sequential_real_local_imports(self):
   for n in range(2):

@@ -27,11 +27,11 @@ var payload []byte
 //go:embed GO-LICENSE.txt
 var goLicense string
 
-const payloadHash = "77b8e630a8373347f6b4c17fe432cfd9670633a555b708555b864f236fe39292"
+const payloadHash = "6c581ab835c0988e27d2e6e8f8f0b2fbdb445bbf35b84bb48478e50ebee2efb0"
 
-const appVersion = "0.4.5"
+const appVersion = "0.4.6"
 
-var files = []string{"setup_windows.py", "modern_app.py", "worker.py", "transcript_core.py", "local_asr.py", "local_translate.py", "speech_setup.py", "local_documents.py", "requirements.txt", "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "WINDOWS_SETUP.md", "beispiel_OFFLINE_SYNTHETISCH.vtt", "index.html", "ui.js", "style.css", "transcriptflow.ico", "graetzl-logo.svg", "graetzl-signet.svg", "graetzl-logo-print.svg"}
+var files = []string{"setup_windows.py", "modern_app.py", "worker.py", "transcript_core.py", "local_asr.py", "local_translate.py", "speech_setup.py", "local_documents.py", "requirements.txt", "LICENSE", "THIRD_PARTY_NOTICES.md", "README.md", "WINDOWS_SETUP.md", "beispiel_OFFLINE_SYNTHETISCH.vtt", "index.html", "ui.js", "i18n.js", "locales.json", "ui_preferences.py", "style.css", "transcriptflow.ico", "graetzl-logo.svg", "graetzl-signet.svg", "graetzl-logo-print.svg"}
 
 // Only the explicitly required flat files are extracted. No archive-supplied path is used.
 func unpack(data []byte, target string) error {

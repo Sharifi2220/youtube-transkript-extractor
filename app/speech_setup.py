@@ -67,8 +67,9 @@ def run(argv,timeout,req=None,offline=False):
 def ask_setup():
     import tkinter as tk
     from tkinter import messagebox
+    from ui_preferences import native_text as tr
     root=tk.Tk();root.withdraw();root.attributes('-topmost',True)
-    try:return messagebox.askyesno('TranscriptFlow – Spracherkennung einrichten','Spracherkennung einmalig einrichten?\n\nDas kostenlose mehrsprachige Modell wird aus der offiziellen Modellquelle geladen (rund 148 MB). Weitere Programmkomponenten benötigen zusätzlichen Speicher. Mindestens 2 GB freier Speicher werden geprüft.\n\nInternet ist nur für die Einrichtung nötig. Deine Aufnahme bleibt auf diesem Computer.\n\nNach der Einrichtung wird deine gewählte Datei automatisch verarbeitet.',parent=root,icon='question')
+    try:return messagebox.askyesno('TranscriptFlow – '+tr('Spracherkennung'),'\n\n'.join(tr(x) for x in ('Spracherkennung einmalig einrichten?','Das kostenlose mehrsprachige Modell wird aus der offiziellen Modellquelle geladen (rund 148 MB). Weitere Programmkomponenten benötigen zusätzlichen Speicher. Mindestens 2 GB freier Speicher werden geprüft.','Internet ist nur für die Einrichtung nötig. Deine Aufnahme bleibt auf diesem Computer.','Nach der Einrichtung wird deine gewählte Datei automatisch verarbeitet.')),parent=root,icon='question')
     finally:root.destroy()
 
 
