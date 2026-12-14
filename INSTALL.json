@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "product": "TranscriptFlow",
+  "publisher": "Grätzl Haustechnik Wien",
+  "version": "0.4.5-dev",
+  "channel": "public-source-preview",
+  "public_install_ready": false,
+  "source_commit": "59fd745c2259e0973937f1ef985a248719dfca35",
+  "source_url": "https://github.com/Sharifi2220/youtube-transkript-extractor/tree/59fd745c2259e0973937f1ef985a248719dfca35",
+  "platform": "windows",
+  "architectures": [
+    "x64"
+  ],
+  "target_os": [
+    "Windows 10",
+    "Windows 11"
+  ],
+  "installer": {
+    "type": "exe",
+    "file_name": "TranscriptFlow-Setup-v0.4.5-x64.exe",
+    "download_url": null,
+    "sha256": null,
+    "signature_status": "unsigned private test candidate",
+    "interactive": true,
+    "silent_install_supported": false
+  },
+  "requirements": {
+    "internet_for_first_setup": true,
+    "administrator_required": false,
+    "speech_setup_optional": true,
+    "speech_free_disk_min_bytes": 2147483648
+  },
+  "release_blockers": [
+    "Independent real Windows acceptance",
+    "Code signing",
+    "Dependency, model and license/security review"
+  ],
+  "instructions": "INSTALL.md",
+  "agent_instructions": "AGENTS.md",
+  "release_page": "https://github.com/Sharifi2220/youtube-transkript-extractor/releases"
+}
