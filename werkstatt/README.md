@@ -9,7 +9,9 @@ Shared test area for different applications, with one stable folder and one uniq
 | 001 | [transcriptflow](transcriptflow/) | Reference to existing offline tests |
 | 002 | [printwerk](printwerk/) | Standalone synthetic PDF-library compatibility tests |
 
-Existing paths are stable and retain their names. The next available ID is **003**.
+| 003 | [testlab](003-testlab/) | Standalone synthetic Windows file, process and validation contracts |
+
+Existing paths are stable and retain their names. The next available ID is **004**.
 
 ## Registering another application
 

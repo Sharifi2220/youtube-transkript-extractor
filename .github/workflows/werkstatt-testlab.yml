@@ -1,0 +1,24 @@
+name: Werkstatt - TestLab platform contracts
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'werkstatt/003-testlab/**'
+      - '.github/workflows/werkstatt-testlab.yml'
+permissions:
+  contents: read
+jobs:
+  platform-contract:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Run standalone synthetic Windows contracts
+        shell: powershell
+        run: ./werkstatt/003-testlab/platform-tests.ps1
