@@ -1,0 +1,78 @@
+name: Graetzl Quality Gate Pilot
+on:
+  push:
+    branches: ['qa/graetzl-quality-gate-pilot']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-pilot-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    name: QA (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    env:
+      PYTHONPATH: app
+      PYTHONUTF8: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.11'
+      - name: Install dependencies and QA tools
+        run: python -m pip install -r app/requirements.txt pytest pytest-cov hypothesis playwright ruff pip-audit
+      - name: Install Chromium
+        run: python -m playwright install chromium
+      - name: Prepare reports directory
+        run: python -c "from pathlib import Path; Path('reports').mkdir(exist_ok=True)"
+      - name: Syntax check
+        run: python -m compileall -q app qa
+      - name: Undefined names (Ruff)
+        if: always()
+        run: python -m ruff check --select F821,F822,F823 app qa
+      - name: Unit, property, browser and live index tests
+        if: always()
+        run: python -m pytest app/tests qa --cov=app --cov-report=xml:reports/coverage.xml --junitxml=reports/junit.xml -q
+      - name: Dependency audit
+        if: always()
+        run: python -m pip_audit -r app/requirements.txt -f json -o reports/pip-audit.json
+      - name: Upload QA reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-${{ matrix.os }}
+          path: reports/
+          retention-days: 7
+          if-no-files-found: warn
+  codeql:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      security-events: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python, javascript-typescript]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:${{ matrix.language }}
