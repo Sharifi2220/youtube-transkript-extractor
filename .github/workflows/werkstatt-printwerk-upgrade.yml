@@ -1,0 +1,24 @@
+name: Werkstatt - PrintWerk synthetic upgrade contracts
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'werkstatt/printwerk/upgrade-platform-tests.ps1'
+      - '.github/workflows/werkstatt-printwerk-upgrade.yml'
+permissions:
+  contents: read
+jobs:
+  platform:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Standalone synthetic directory upgrade checks
+        shell: powershell
+        run: ./werkstatt/printwerk/upgrade-platform-tests.ps1
