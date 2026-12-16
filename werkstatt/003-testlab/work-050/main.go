@@ -16,6 +16,7 @@ import (
 	"sort"
 	"strings"
 	"time"
+ "unicode/utf8"
 )
 
 const version = "0.5.0-work"
@@ -69,7 +70,7 @@ type Result struct {
 func digest(b []byte) string { h := sha256.Sum256(b); return hex.EncodeToString(h[:]) }
 func validate(data []byte, now time.Time) (Job, error) {
 	var j Job
-	if len(data) > 8192 {
+	if len(data) > 8192 || !utf8.Valid(data) {
 		return j, errors.New("Auftrag zu gross")
 	}
 	// Require exact, unique keys. encoding/json alone accepts duplicates and case variants.

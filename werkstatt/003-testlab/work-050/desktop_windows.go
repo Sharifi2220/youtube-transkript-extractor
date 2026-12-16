@@ -457,7 +457,8 @@ func loopDesktop(ctx context.Context, dir string) {
 func main() {
  if len(os.Args)>1 && os.Args[1]=="--ps-admin" {adminPSMain();return}
  runtime.LockOSThread()
-	user32.NewProc("SetProcessDPIAware").Call()
+ if elevated,e:=psElevated();e!=nil||elevated {info(0,"TestLab normal (nicht als Administrator) starten. Erhöhte Rechte gibt es nur für einzeln bestätigte PowerShell-Aufträge.");return}
+ user32.NewProc("SetProcessDPIAware").Call()
 	if v, _, _ := user32.NewProc("GetDpiForSystem").Call(); v >= 96 && v <= 384 {
 		dpi = uint32(v)
 	}

@@ -25,6 +25,18 @@ var psDeadline atomic.Int64
 var psPreview atomicString
 var psAskBox, psAdminBox, psSessionButton, psStopButton, psTerminalButton, psAdminTerminalButton uintptr
 
+// Fail closed if privilege state cannot be determined. Ordinary desktop must not be elevated.
+func psElevated() (bool,error) {
+ adv:=syscall.NewLazyDLL("advapi32.dll")
+ self,_,_:=kernel32.NewProc("GetCurrentProcess").Call()
+ var token syscall.Handle
+ ok,_,e:=adv.NewProc("OpenProcessToken").Call(self,0x0008,uintptr(unsafe.Pointer(&token)))
+ if ok==0{return false,e};defer syscall.CloseHandle(token)
+ var elevation,returned uint32
+ ok,_,e=adv.NewProc("GetTokenInformation").Call(uintptr(token),20,uintptr(unsafe.Pointer(&elevation)),4,uintptr(unsafe.Pointer(&returned)))
+ if ok==0||returned!=4{return false,fmt.Errorf("cannot verify token elevation: %v",e)}
+ return elevation!=0,nil
+}
 func psPath() (string,error) {
  var p [32768]uint16
  n,_,e:=kernel32.NewProc("GetSystemDirectoryW").Call(uintptr(unsafe.Pointer(&p[0])),uintptr(len(p)))
@@ -208,7 +220,7 @@ func runAdminPS(ctx context.Context,j Job,raw []byte,root string) Result {
  if r.Details["local_log"]!="" {r.Details["local_log"]=filepath.Base(stage)+"/"+r.Details["local_log"]};return r
 }
 func adminPSMain() {
- if len(os.Args)!=5{return}
+ if len(os.Args)!=5{return};if elevated,e:=psElevated();e!=nil||!elevated{return}
  raw,e:=base64.StdEncoding.DecodeString(os.Args[2]);if e!=nil||digest(raw)!=os.Args[3]{return}
  j,e:=validate(raw,time.Now());if e!=nil||j.Schema!=4||!*j.Administrator{return}
  // Only the same profile's existing local stage may receive elevated output. Fail closed otherwise.
