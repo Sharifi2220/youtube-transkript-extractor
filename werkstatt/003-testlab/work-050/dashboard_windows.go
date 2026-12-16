@@ -136,18 +136,20 @@ func layoutDashboard() {
  position(psAdminBox,24+inner/2,316,inner/2-8,27)
  position(psSessionButton,24,346,inner/2-8,32)
  position(psStopButton,24+inner/2,346,inner/2-8,32)
- position(reportLabel, 24, 390, inner-180, 26)
-	position(copyButton, w-200, 383, 176, 40)
+ position(psTerminalButton,24,382,inner/2-8,32)
+ position(psAdminTerminalButton,24+inner/2,382,inner/2-8,32)
+ position(reportLabel, 24, 426, inner-180, 26)
+	position(copyButton, w-200, 419, 176, 40)
 	bottom := h - 122
-	available := bottom - 432
+	available := bottom - 468
 	if available < 130 {
 		available = 130
 	}
 	reportHeight := available * 3 / 5
 	logHeight := available - reportHeight - 30
-	position(reportBox, 24, 432, inner, reportHeight)
-	position(logLabel, 24, 438+reportHeight, inner, 24)
-	position(logBox, 24, 464+reportHeight, inner, logHeight)
+	position(reportBox, 24, 468, inner, reportHeight)
+	position(logLabel, 24, 474+reportHeight, inner, 24)
+	position(logBox, 24, 500+reportHeight, inner, logHeight)
 	position(hashLabel, 24, h-112, inner, 24)
 	position(hashBox, 24, h-85, inner-184, 34)
 	position(updateButton, w-200, h-85, 176, 34)
@@ -172,7 +174,9 @@ func makeDashboard() {
  psAdminBox=makeControl("BUTTON","PowerShell: Administrator erlauben",0x10003,0,0,0,0,126)
  psSessionButton=makeControl("BUTTON","PS-Sitzungskennung kopieren",0x10000,0,0,0,0,127)
  psStopButton=makeControl("BUTTON","PowerShell abbrechen",0x10000,0,0,0,0,128)
- for _,h:=range []uintptr{psAskBox,psAdminBox,psSessionButton,psStopButton}{font(h,uiFont)}
+ psTerminalButton=makeControl("BUTTON","PowerShell lokal öffnen",0x10000,0,0,0,0,129)
+ psAdminTerminalButton=makeControl("BUTTON","PowerShell lokal als Admin öffnen",0x10000,0,0,0,0,130)
+ for _,h:=range []uintptr{psAskBox,psAdminBox,psSessionButton,psStopButton,psTerminalButton,psAdminTerminalButton}{font(h,uiFont)}
  psRefresh()
  keyButton = makeControl("BUTTON", "Update-Schlüssel setzen", 0x1000b, 0, 0, 0, 0, 124)
 	font(keyButton, uiFont)

@@ -23,7 +23,7 @@ var psAdmin, psAuto, psCancel, psRunning atomic.Bool
 var psSession, psKey atomicString
 var psDeadline atomic.Int64
 var psPreview atomicString
-var psAskBox, psAdminBox, psSessionButton, psStopButton uintptr
+var psAskBox, psAdminBox, psSessionButton, psStopButton, psTerminalButton, psAdminTerminalButton uintptr
 
 func psPath() (string,error) {
  var p [32768]uint16
@@ -90,7 +90,7 @@ func runPS(ctx context.Context,j Job,raw []byte,outputDir string) Result {
   if ctx.Err()!=nil {status="CANCELLED";code=3;break}
   if !time.Now().Before(deadline) {status="TIMEOUT";code=2;break}
  }
- kernel32.NewProc("TerminateJobObject").Call(job,code)
+ kernel32.NewProc("TerminateJobObject").Call(job,uintptr(code))
  select {case <-done:case <-time.After(5*time.Second):f.Close();<-done}
  r.Checks["process_started"]=true
  r.Details["output_bytes"]=fmt.Sprint(capture.total)
@@ -115,7 +115,7 @@ func psPreviewText(j Job,raw []byte) string {
 func revokePS() {psAuto.Store(false);psAdmin.Store(false);psSession.set("");psKey.set("");psDeadline.Store(0);psPreview.set("")}
 func psToggleAsk() {
  if busy.Load(){return}
- if psAuto.Load(){revokePS();return}
+ if psAuto.Load(){psAuto.Store(false);psSession.set("");psKey.set("");psDeadline.Store(0);return}
  key:=strings.ToLower(strings.TrimSpace(getText(hashBox)))
  if _,e:=parseUpdateKey(key);e!=nil{info(hwnd,"Für Ausführung ohne Nachfrage zuerst den unabhängig bestätigten öffentlichen PowerShell-Schlüssel (64 Hex-Zeichen) im Schlüsselfeld eingeben.");return}
  if !ask(hwnd,"Für eine Stunde signierte PowerShell-Aufträge ohne Einzel-Nachfrage zulassen? Beliebige Befehle mit Benutzerrechten. Nur von diesem Schlüssel signierte, für diese Sitzung bestimmte Aufträge. Administrator bleibt immer einzeln freizugeben."){return}
@@ -135,6 +135,8 @@ func psRefresh() {
   user32.NewProc("EnableWindow").Call(a.h,boolNum(!busy.Load()))
  }
  user32.NewProc("EnableWindow").Call(psStopButton,boolNum(psRunning.Load()))
+ user32.NewProc("EnableWindow").Call(psAdminTerminalButton,boolNum(psAdmin.Load()&&!busy.Load()))
+ user32.NewProc("EnableWindow").Call(psTerminalButton,boolNum(!busy.Load()))
  user32.NewProc("EnableWindow").Call(psSessionButton,boolNum(psAuto.Load()&&!busy.Load()))
 }
 func psReview(dir,claims,outbox string,p pending,manual bool) bool {
@@ -219,4 +221,20 @@ func adminPSMain() {
  if _,e=os.Lstat(filepath.Join(stage,"cancel"));e==nil{cancel()}
  go func(){t:=time.NewTicker(100*time.Millisecond);defer t.Stop();for{select{case <-ctx.Done():return;case <-t.C:if _,e:=os.Lstat(filepath.Join(stage,"cancel"));e==nil{cancel();return}}}}()
  r:=runPS(ctx,j,raw,stage);b,e:=json.Marshal(r);if e==nil{_ = publish(stage,"result.json",b)}
+}
+
+// A consciously opened native interactive shell, with its normal profile and Windows policy.
+// Unlike synchronized jobs, local interactive use has no TestLab command or size limit.
+func openPSTerminal(admin bool) {
+ if busy.Load() || admin&&!psAdmin.Load(){return}
+ path,e:=psPath();if e!=nil{info(hwnd,"PowerShell nicht verfügbar.");return}
+ verb:="open"
+ if admin {
+  if !ask(hwnd,"Interaktive PowerShell als Administrator öffnen? Windows-UAC folgt. Das Fenster selbst schließen, wenn die Admin-Arbeit beendet ist."){return}
+  verb="runas"
+ }
+ v,_:=syscall.UTF16PtrFromString(verb);f,_:=syscall.UTF16PtrFromString(path)
+ r,_,_:=shell32.NewProc("ShellExecuteW").Call(hwnd,uintptr(unsafe.Pointer(v)),uintptr(unsafe.Pointer(f)),0,0,1)
+ runtime.KeepAlive(v);runtime.KeepAlive(f)
+ if r<=32{info(hwnd,"PowerShell wurde nicht geöffnet.")}
 }

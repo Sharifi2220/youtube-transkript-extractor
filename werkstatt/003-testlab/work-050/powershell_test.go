@@ -1,6 +1,7 @@
 package main
 
 import (
+ "context"
  "crypto/ed25519"
  "crypto/rand"
  "encoding/hex"
@@ -25,4 +26,13 @@ func TestPowerShellValidationAndSignature(t *testing.T) {
  if signedPowerShell(v,raw,sig,pub,j.Session,now,now){t.Fatal("expired session accepted")}
  *v.Administrator=true;if signedPowerShell(v,raw,sig,pub,j.Session,now.Add(time.Hour),now){t.Fatal("automatic admin accepted")}
  j.Administrator=nil;raw,_=json.Marshal(j);if _,e=validate(raw,now);e==nil{t.Fatal("missing explicit privilege mode")}
+}
+
+func TestPowerShellAlwaysRoutesToLocalApproval(t *testing.T) {
+ d,c,o:=env(t);p:=put(t,d,psTestJob(time.Now()))
+ auto,e:=pendingJobs(d,c,time.Now());if e!=nil||len(auto)!=0{t.Fatal("PowerShell appeared in automatic built-in queue",e)}
+ local,e:=pendingJobsMode(d,c,time.Now(),"local");if e!=nil||len(local)!=1{t.Fatal("PowerShell missing from local queue",e)}
+ if processPending(d,c,o,p)==nil{t.Fatal("PowerShell accepted without local authorization")}
+ if e=processWithLocal(context.Background(),d,c,o,p,false,func(j Job,b []byte)Result{return psRejected(j,b,"REJECTED","Synthetic test")});e!=nil{t.Fatal(e)}
+ if e=processWithLocal(context.Background(),d,c,o,p,false,func(j Job,b []byte)Result{t.Fatal("Replay executed");return Result{}});e==nil{t.Fatal("Replay accepted")}
 }

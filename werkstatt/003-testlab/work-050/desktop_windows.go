@@ -133,6 +133,8 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
   case 126: psToggleAdmin()
   case 127: if psAuto.Load() {copyUnicode(psSession.get())}
   case 128: psCancel.Store(true)
+  case 129: openPSTerminal(false)
+  case 130: openPSTerminal(true)
   case 124:
 			if !busy.Load() {
 				enrollPublisherFromUI()
@@ -199,7 +201,7 @@ func wndProc(h uintptr, m uint32, w, l uintptr) uintptr {
 			move := syscall.NewLazyDLL("ntdll.dll").NewProc("RtlMoveMemory")
 			move.Call(uintptr(unsafe.Pointer(&p)), l, unsafe.Sizeof(p))
 			p[6] = int32(scale(810))
-			p[7] = int32(scale(870))
+			p[7] = int32(scale(895))
 			move.Call(l, uintptr(unsafe.Pointer(&p)), unsafe.Sizeof(p))
 		}
 		return 0
@@ -523,7 +525,7 @@ func main() {
 		return
 	}
 	title, _ := syscall.UTF16PtrFromString("Grätzl Software TestLab – 0.5.0 WORK")
-	hwnd, _, _ = user32.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(title)), 0x10CF0000, 60, 60, scale(960), scale(925), 0, 0, instance, 0)
+	hwnd, _, _ = user32.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(title)), 0x10CF0000, 60, 60, scale(960), scale(950), 0, 0, instance, 0)
 	if hwnd == 0 {
 		info(0, "Fenster konnte nicht geöffnet werden.")
 		return
