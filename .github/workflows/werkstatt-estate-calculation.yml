@@ -1,0 +1,25 @@
+name: Werkstatt - estate calculation synthetic regression
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'werkstatt/004-estate-calculation/**'
+      - '.github/workflows/werkstatt-estate-calculation.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-regression:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2025, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Node version
+        run: node --version
+      - name: Run independent synthetic regression
+        run: node --test werkstatt/004-estate-calculation/inventory.test.cjs

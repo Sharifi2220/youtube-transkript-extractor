@@ -11,7 +11,9 @@ Shared test area for different applications, with one stable folder and one uniq
 
 | 003 | [testlab](003-testlab/) | Standalone synthetic Windows file, process and validation contracts |
 
-Existing paths are stable and retain their names. The next available ID is **004**.
+| 004 | [estate-calculation](004-estate-calculation/) | Synthetic estate inventory and allocation regression contracts |
+
+Existing paths are stable and retain their names. The next available ID is **005**.
 
 ## Registering another application
 
