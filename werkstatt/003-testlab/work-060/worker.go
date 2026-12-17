@@ -349,9 +349,6 @@ func recoverInterrupted(dir, claims, outbox string) int {
 			r := psRejected(j, raw, "FAILED", "INTERRUPTED: the job started, but TestLab or Windows stopped before the result was saved. It is not run again.")
 			if *j.ReturnOutput {
 				if b := partialLog(filepath.Join(filepath.Dir(claims), "powershell"), id); b != nil {
-					if _, utf := psWrap(j.Script); !utf {
-						b = oemToUTF8(b)
-					}
 					output := "OUTPUT_" + id + ".txt"
 					if publish(dir, output, bytes.ToValidUTF8(b, []byte("?"))) == nil {
 						r.Details["output_file"] = output

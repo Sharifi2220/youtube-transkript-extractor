@@ -80,27 +80,19 @@ jobs:
         timeout-minutes: 12
         run: |
           $tmp = "$env:RUNNER_TEMP\tl"
+          $env:E2E_FRESH_HOST = '1'
           & "$tmp\e2e.exe" run "$tmp\testlab-citest.exe" "$tmp\work" DIAGNOSE_INSTALLATION.ps1 | Tee-Object artifacts/window-test.txt
           $code = $LASTEXITCODE
           Copy-Item "$tmp\work\window.png", "$tmp\work\diagnosis-*.txt" artifacts -ErrorAction SilentlyContinue
           exit $code
-      - name: Release program as a normal user process (best effort)
+      - name: Release program without administrator rights
         if: always()
-        continue-on-error: true
-        timeout-minutes: 8
+        timeout-minutes: 6
         run: |
-          $pub = "$env:PUBLIC\tl"
-          New-Item -ItemType Directory -Force $pub | Out-Null
-          icacls $pub /grant '*S-1-5-32-545:(OI)(CI)F' | Out-Null
-          Copy-Item "$env:RUNNER_TEMP\tl\e2e.exe", "$env:LOCALAPPDATA\Programs\GraetzlTestLab\0.6.0\GraetzlTestLab.exe" $pub
-          Remove-Item "$env:APPDATA\GraetzlTestLab" -Recurse -Force -ErrorAction SilentlyContinue
-          Set-Content "$pub\user.cmd" -Encoding ascii -Value "@echo off`r`n`"$pub\e2e.exe`" user `"$pub\GraetzlTestLab.exe`" `"$pub\work`" > `"$pub\user.log`" 2>&1`r`necho %errorlevel%> `"$pub\done.txt`""
-          runas /trustlevel:0x20000 "cmd.exe /c $pub\user.cmd"
-          $end = (Get-Date).AddMinutes(5)
-          while (-not (Test-Path "$pub\done.txt") -and (Get-Date) -lt $end) { Start-Sleep 3 }
-          Get-Content "$pub\user.log" -ErrorAction SilentlyContinue | Tee-Object artifacts/release-user.txt
-          if (-not (Test-Path "$pub\done.txt")) { "no result within 5 minutes" | Tee-Object -Append artifacts/release-user.txt; exit 1 }
-          exit [int](Get-Content "$pub\done.txt")
+          $tmp = "$env:RUNNER_TEMP\tl"
+          $env:E2E_FRESH_HOST = '1'
+          & "$tmp\e2e.exe" user "$env:LOCALAPPDATA\Programs\GraetzlTestLab\0.6.0\GraetzlTestLab.exe" "$env:TEMP\tl-user" | Tee-Object artifacts/release-user.txt
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -16,7 +16,6 @@ import (
 	"sync/atomic"
 	"syscall"
 	"time"
-	"unicode/utf16"
 	"unsafe"
 )
 
@@ -63,24 +62,6 @@ func psLocalDir() (string, error) {
 		return "", fmt.Errorf("unsafe PowerShell log directory")
 	}
 	return p, nil
-}
-
-// oemToUTF8 converts console code page output (umlauts) to UTF-8.
-func oemToUTF8(b []byte) []byte {
-	if len(b) == 0 {
-		return b
-	}
-	conv := kernel32.NewProc("MultiByteToWideChar")
-	n, _, _ := conv.Call(1, 0, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), 0, 0)
-	if n == 0 {
-		return b
-	}
-	w := make([]uint16, n)
-	n, _, _ = conv.Call(1, 0, uintptr(unsafe.Pointer(&b[0])), uintptr(len(b)), uintptr(unsafe.Pointer(&w[0])), n)
-	if n == 0 {
-		return b
-	}
-	return []byte(string(utf16.Decode(w[:n])))
 }
 
 // Launch suspended, assign to kill-on-close Job Object, then resume. No shell wrapper.
@@ -139,9 +120,8 @@ func runPS(ctx context.Context, j Job, raw []byte, outputDir string) Result {
 	defer syscall.CloseHandle(stdin)
 	si := syscall.StartupInfo{Cb: uint32(unsafe.Sizeof(syscall.StartupInfo{})), Flags: 0x100, StdInput: stdin, StdOutput: write, StdErr: write}
 	var pi syscall.ProcessInformation
-	script, utf := psWrap(j.Script)
 	app, _ := syscall.UTF16PtrFromString(exe)
-	command, _ := syscall.UTF16PtrFromString(syscall.EscapeArg(exe) + " -NoProfile -NonInteractive -OutputFormat Text -EncodedCommand " + psEncoded(script))
+	command, _ := syscall.UTF16PtrFromString(syscall.EscapeArg(exe) + " -NoProfile -NonInteractive -OutputFormat Text -Command " + syscall.EscapeArg(psCommand(j.Script)))
 	if e = syscall.CreateProcess(app, command, nil, nil, true, 0x08000004, nil, nil, &si, &pi); e != nil {
 		return fail(e.Error())
 	}
@@ -225,9 +205,6 @@ func runPS(ctx context.Context, j Job, raw []byte, outputDir string) Result {
 	r.Details["output_bytes"] = fmt.Sprint(capture.total)
 	r.Details["output_truncated"] = fmt.Sprint(capture.truncated())
 	r.Details["output_encoding"] = "utf-8"
-	if !utf {
-		r.Details["output_encoding"] = "oem"
-	}
 	writeLog(capture.overflow())
 	if logFile != nil {
 		if ce := logFile.Close(); logErr == nil {
@@ -243,9 +220,6 @@ func runPS(ctx context.Context, j Job, raw []byte, outputDir string) Result {
 	// Only explicitly authorized output goes into synchronization.
 	if j.ReturnOutput != nil && *j.ReturnOutput {
 		text := capture.bytes()
-		if !utf {
-			text = oemToUTF8(text)
-		}
 		b, cut := psExport(text)
 		r.Details["output_base64"] = base64.StdEncoding.EncodeToString(b)
 		r.Details["export_truncated"] = fmt.Sprint(cut || capture.truncated())
@@ -264,9 +238,6 @@ func publishOutput(dir, local string, j Job, r *Result) {
 	if e != nil {
 		r.Details["output_file_error"] = "LOCAL_LOG_READ_FAILED"
 		return
-	}
-	if r.Details["output_encoding"] == "oem" {
-		b = oemToUTF8(b)
 	}
 	name := "OUTPUT_" + j.ID + ".txt"
 	if publish(dir, name, bytes.ToValidUTF8(b, []byte("?"))) != nil {

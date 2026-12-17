@@ -79,9 +79,13 @@ func TestPowerShellReadableOutput(t *testing.T) {
 	if r.Details["output_encoding"] != "utf-8" {
 		t.Fatal(r.Details)
 	}
-	// Scripts that must start with param still work; umlauts survive the code page.
+	// Errors are readable, keep their place in the output and their line number.
+	if strings.Index(out, "does-not-exist-testlab") > strings.LastIndex(out, "done") || !strings.Contains(out, ":4 ") {
+		t.Fatalf("error order or line number: %q", out)
+	}
+	// Scripts that must start with param still work, with umlauts.
 	r, out = psRun(t, bg, "param($name='Grätzl')\nWrite-Output \"Hallo $name\"", 60)
-	if r.Status != "PASSED" || !strings.Contains(out, "Hallo Grätzl") || r.Details["output_encoding"] != "oem" {
+	if r.Status != "PASSED" || !strings.Contains(out, "Hallo Grätzl") {
 		t.Fatalf("param script: %+v %q", r, out)
 	}
 }
@@ -163,5 +167,29 @@ func TestAdminHelper(t *testing.T) {
 	stopHelper()
 	if helperAlive() {
 		t.Fatal("helper still reported")
+	}
+}
+
+func TestPowerShellScriptForms(t *testing.T) {
+	bg := context.Background()
+	for _, c := range []struct {
+		script, want, status string
+		code                 int
+	}{
+		{"Write-Output 'a'\nGet-Item C:\\does-not-exist-testlab", "does-not-exist-testlab", "FAILED", 1},
+		{"Get-Item C:\\does-not-exist-testlab\nWrite-Output 'weiter'", "weiter", "PASSED", 0},
+		{"cmd.exe /c exit 3", "", "FAILED", 1},
+		{"throw 'Stopp Übung'", "Stopp Übung", "FAILED", 1},
+		{"Write-Output 'vor'\nif ( {", "ParseException", "FAILED", 1},
+		{"using namespace System.Text\n[StringBuilder]::new('using-ok').ToString()", "using-ok", "PASSED", 0},
+		{"begin { 'anfang' }\nend { 'ende' }", "ende", "PASSED", 0},
+		{"Write-Output 'x' # comment at the end", "x", "PASSED", 0},
+		{"function f { exit 5 }\n'vor-exit'\nf", "vor-exit", "FAILED", 5},
+		{"$n = \"zwei`nZeilen\"; \"\"\"$n\"\"\"", "Zeilen\"", "PASSED", 0},
+	} {
+		r, out := psRun(t, bg, c.script, 60)
+		if r.Status != c.status || r.ExitCode != c.code || !strings.Contains(out, c.want) || strings.Contains(out, "CLIXML") {
+			t.Errorf("%q: %s %d %q", c.script, r.Status, r.ExitCode, out)
+		}
 	}
 }

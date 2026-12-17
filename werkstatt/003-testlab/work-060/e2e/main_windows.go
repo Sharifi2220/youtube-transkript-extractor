@@ -105,10 +105,48 @@ func checked(id uintptr) bool {
 	return r == 1
 }
 
+// limited makes a copy of the own token without administrator rights (deny-only
+// admin group, medium integrity), so the release program can run on a test host
+// where every process is elevated. It only takes rights away.
+func limited() syscall.Token {
+	adv := syscall.NewLazyDLL("advapi32.dll")
+	self, e := syscall.GetCurrentProcess()
+	must(e)
+	var own, low syscall.Token
+	must(syscall.OpenProcessToken(self, 0x0001|0x0002|0x0008|0x0080, &own))
+	ok, _, e := adv.NewProc("CreateRestrictedToken").Call(uintptr(own), 4, 0, 0, 0, 0, 0, 0, uintptr(unsafe.Pointer(&low)))
+	if ok == 0 {
+		must(e)
+	}
+	medium, e := syscall.StringToSid("S-1-16-8192")
+	must(e)
+	label := struct {
+		sid        *syscall.SID
+		attributes uint32
+	}{medium, 0x20}
+	ok, _, e = adv.NewProc("SetTokenInformation").Call(uintptr(low), 25, uintptr(unsafe.Pointer(&label)), unsafe.Sizeof(label)+uintptr(medium.Len()))
+	if ok == 0 {
+		must(e)
+	}
+	return low
+}
+
+var standard bool
+
 func start() {
 	app = exec.Command(exe)
+	if standard {
+		app.SysProcAttr = &syscall.SysProcAttr{Token: limited()}
+	}
 	must(app.Start())
-	must(okErr(wait(30*time.Second, func() bool { return mainWindow() != 0 }), "window did not appear"))
+	ok := wait(30*time.Second, func() bool { return mainWindow() != 0 || dialog() != 0 })
+	if ok && standard && mainWindow() == 0 {
+		fmt.Println("OPEN  release program not testable here:", dialogText(dialog()))
+		answer(1)
+		_ = app.Process.Kill()
+		finish()
+	}
+	must(okErr(ok && mainWindow() != 0, "window did not appear"))
 	time.Sleep(4 * time.Second)
 }
 func okErr(ok bool, text string) error {
@@ -289,7 +327,7 @@ func main() {
 		fmt.Println("usage: e2e run|user <testlab.exe> <workdir> [diagnosis.ps1] | e2e setup <setup.exe> <version> <payload.exe>")
 		os.Exit(2)
 	}
-	standard := os.Args[1] == "user"
+	standard = os.Args[1] == "user"
 	var e error
 	exe, e = filepath.Abs(os.Args[2])
 	must(e)
@@ -300,6 +338,10 @@ func main() {
 	config, e := os.UserConfigDir()
 	must(e)
 	state := filepath.Join(config, "GraetzlTestLab")
+	if os.Getenv("E2E_FRESH_HOST") == "1" {
+		// Only on a throwaway test host: the unit tests leave state behind.
+		must(os.RemoveAll(state))
+	}
 	if _, e = os.Stat(state); e == nil {
 		fmt.Println("FAIL  setup: existing TestLab state; run only on a clean test host")
 		os.Exit(1)

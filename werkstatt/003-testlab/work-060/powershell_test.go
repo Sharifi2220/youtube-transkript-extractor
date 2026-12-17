@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -56,20 +57,21 @@ func TestPowerShellValidation(t *testing.T) {
 	}
 }
 
-func TestPowerShellPreamble(t *testing.T) {
-	for _, s := range []string{"Get-Date", "# note\nGet-Date", "<# block\nparam( #>\nGet-Date", "$p='param'"} {
-		if w, utf := psWrap(s); !utf || w != psPreamble+s {
-			t.Fatalf("no preamble for %q", s)
-		}
+func TestPowerShellCommandCarriesScriptUnchanged(t *testing.T) {
+	script := "param($a)\r\nWrite-Output 'Grätzl \"x\"'"
+	c := psCommand(script)
+	_, rest, ok := strings.Cut(c, "FromBase64String('")
+	b64, _, _ := strings.Cut(rest, "'")
+	b, e := base64.StdEncoding.DecodeString(b64)
+	if !ok || e != nil || string(b) != script {
+		t.Fatalf("script changed: %q", b)
 	}
-	// These must stay the first statement of the script.
-	for _, s := range []string{"param($a)\nGet-Date", "  # c\r\nPARAM ($a)", "using namespace System.Text\nGet-Date", "<# x #>\n[CmdletBinding()]param()"} {
-		if w, utf := psWrap(s); utf || w != s {
-			t.Fatalf("preamble broke %q", s)
-		}
+	if strings.ContainsAny(c, "\n\"") {
+		t.Fatal("command must be one line without double quotes")
 	}
-	if strings.Contains(psPreamble, "\n") {
-		t.Fatal("preamble shifts line numbers")
+	// The longest allowed script still fits a Windows command line.
+	if n := len(psCommand(strings.Repeat("x", 6000))); n > 30000 {
+		t.Fatal("command line too long", n)
 	}
 }
 

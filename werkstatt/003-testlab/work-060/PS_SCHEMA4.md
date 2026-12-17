@@ -1,13 +1,51 @@
-# TestLab 0.5.0 WORK — PowerShell job contract
+# TestLab 0.6.0 WORK – PowerShell-Aufträge (Vertrag für Agenten)
 
-Schema 4 extends (does not replace) schemas 1–3. The ordinary desktop runs at the user's Windows privilege level. Job files remain in the configured exchange directory.
+Schema 4 ergänzt die Schemas 1–3. Datei `JOB_<job_id>.json` in den Austauschordner `GRAETZL_TESTLAB_EXCHANGE` legen. Ergebnis: `RESULT_<job_id>.json`, lesbare Ausgabe: `OUTPUT_<job_id>.txt`.
 
-Required: schema_version 4, project_id GRAETZL_TESTLAB, job_id UUID (lowercase), operation POWERSHELL, nonce 64 lowercase hex characters, input_sha256 SHA256 of the nonce as UTF-8, created_at_utc, expires_at_utc, timeout_seconds 1–900, script (UTF-8, <=6000 bytes, whole job <=8192 bytes), explicit administrator and return_output booleans. Optional session 64 hex characters. Name JOB_<job_id>.json. Use unique IDs. Script syntax is not filtered by command allowlist; Windows policy and rights still apply. The selected engine is Windows PowerShell, not necessarily PowerShell 7. Interactive prompts are unsupported; execution is noninteractive and does not load profile. Scripts may call additional installed tools.
+## Auftrag
 
-Default: review complete script and exact hash, then confirm. Administrator disabled on every start. If enabled, individual review, UAC, then additional local confirmation in a one-shot helper. Alternate-user elevation can fail closed.
+Pflichtfelder, keine weiteren (außer `session`, wird ignoriert):
 
-Automatic ordinary-user execution is disabled by default. To authorize for one hour enter a separately verified Ed25519 public key (64 hex chars) in the shared key field, uncheck the PowerShell confirmation option, confirm, and copy the session token. The external authorized publisher signs exact file bytes prefixed with UTF-8 GRAETZL_TESTLAB_PS_JOB_V1 followed by LF. The detached signature file JOB_<job_id>.json.sig contains 128 hex chars. The session, expiry, exact bytes and signature must match; admin is never automatic. Private keys are not stored in Drive or TestLab. Both settings reset on restart. Pause or stop cancels a running PowerShell task; process job object terminates contained children. Programs deliberately invoking services, scheduled tasks or existing out-of-process processes cannot be guaranteed to be terminated. No command allowlist but no UAC or system policy bypass.
+| Feld | Inhalt |
+|---|---|
+| schema_version | 4 |
+| project_id | `GRAETZL_TESTLAB` |
+| job_id | UUID, Kleinbuchstaben, je Auftrag neu |
+| operation | `POWERSHELL` |
+| nonce | 64 Hex-Zeichen, Kleinbuchstaben |
+| input_sha256 | SHA-256 des nonce-Textes |
+| created_at_utc, expires_at_utc | RFC 3339; höchstens 7 Tage Abstand |
+| timeout_seconds | 1–3600 |
+| script | UTF-8, höchstens 6000 Bytes; ganze Auftragsdatei höchstens 8192 Bytes; Zeilenende LF oder CRLF, kein einzelnes CR, keine unsichtbaren Steuerzeichen |
+| administrator | true oder false |
+| return_output | true = Ausgabe nach Drive |
 
-Output is combined raw stdout/stderr, locally capped at 1 MiB. Only with return_output=true does the job result transfer at most 24000 raw bytes as base64; the job explicitly authorizes this transfer. Other results contain status and metadata, not command output. Local outputs are under %APPDATA%/GraetzlTestLab/powershell. Cloud readback is a separate check. An exit code is not proof of correct diagnosis. Never submit production data in a public CI test.
+Es läuft Windows PowerShell 5.1, ohne Profil, ohne Eingaben (`-NonInteractive`). Keine Befehlsliste, keine Filter; Windows-Rechte und Richtlinien gelten.
 
-Two local terminal buttons also open native interactive Windows PowerShell, with normal profiles and no TestLab command/size restrictions; the elevated terminal additionally needs the admin option, individual confirmation and UAC. These independent terminal windows do not return their output through Drive and must be closed manually.
+## Ausführung
+
+- Häkchen **PowerShell automatisch ausführen**: Aufträge mit `administrator:false` laufen ohne Nachfrage.
+- Häkchen **Auch als Administrator automatisch**: Aufträge mit `administrator:true` laufen ohne Nachfrage. Windows fragt einmal je Programmstart (UAC).
+- Beide sind nach der Installation aus und bleiben nach einem Neustart gesetzt. »Freigaben widerrufen« entfernt sie.
+- Ohne Häkchen: »Auftrag prüfen« zeigt das Skript, ein zweiter Klick fragt Ja (ausführen), Nein (ablehnen), Abbrechen (später).
+
+## Ergebnis
+
+| status | Bedeutung |
+|---|---|
+| PASSED | Exitcode 0 (kein Beweis, dass die Diagnose stimmt) |
+| FAILED | Exitcode ungleich 0, Startfehler oder `INTERRUPTED` |
+| TIMEOUT / CANCELLED | Zeitlimit / Stopp |
+| REJECTED | am PC abgelehnt oder nicht zugelassen |
+
+`details`: `output_file` (ganze Ausgabe als Text), `output_base64` (höchstens 24000 Bytes, Anfang und Ende), `export_truncated`, `output_bytes`, `output_truncated` (über 1 MiB: Anfang 768 KiB und Ende 256 KiB), `reason`.
+
+**INTERRUPTED:** TestLab oder Windows wurde während des Auftrags beendet. Der Auftrag wird nicht wiederholt; `OUTPUT_…` enthält, was bis dahin ausgegeben war (`output_partial`). Zum Wiederholen neue `job_id` verwenden.
+
+## Installationsdiagnose
+
+`DIAGNOSE_INSTALLATION.ps1` nur lesend: System und Speicherplatz, ausstehender Neustart, installierte Einträge samt Ordner, Programmordner, Dienste und Pfade, Installer-Ereignisse, Abstürze, Installer-Protokolle (MSI »Return value 3«, winget), winget-Liste.
+
+Verwendung: Text der Datei als `script` senden, vorher `$Name = 'Programmname'` (leer = Überblick) und bei Bedarf `$Days` ändern. `administrator:false` genügt meist; `true`, wenn Ordner oder Protokolle fehlen. `timeout_seconds` 300.
+
+Vorgehen, wenn eine Installation scheitert: 1. Diagnose mit dem Programmnamen. 2. Gemeldete Protokolldatei gezielt nachlesen (`Get-Content -Tail 100`). 3. Erst dann reparieren, als eigener Auftrag.

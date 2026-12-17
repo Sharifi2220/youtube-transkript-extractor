@@ -14,4 +14,3 @@ func configureProbe(c *exec.Cmd)          {}
 func configureInstall(c *exec.Cmd)        {}
 func main()                               { consoleMain() }
 func verifiedWingetAlias(p string) bool   { return false }
-func oemToUTF8(b []byte) []byte           { return b }

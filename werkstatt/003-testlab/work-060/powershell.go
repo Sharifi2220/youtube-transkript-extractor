@@ -2,11 +2,9 @@ package main
 
 import (
 	"encoding/base64"
-	"encoding/binary"
 	"strings"
 	"time"
 	"unicode"
-	"unicode/utf16"
 	"unicode/utf8"
 )
 
@@ -32,51 +30,22 @@ func validPowerShellJob(j Job, fields map[string]bool) bool {
 }
 
 // psPreamble makes Windows PowerShell write readable UTF-8 text: no progress
-// records (they arrive as CLIXML noise) and no OEM code page for umlauts.
-// It ends with ";" so that line numbers in error messages stay unchanged.
+// records and no OEM code page for umlauts.
 const psPreamble = "$ProgressPreference='SilentlyContinue';[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false;$OutputEncoding=[Console]::OutputEncoding;"
 
-// psWrap prefixes the preamble unless the script has to start the file
-// ("using", "param", attributes). Then the output stays in the OEM code page
-// and is converted after the run.
-func psWrap(script string) (string, bool) {
-	s := script
-	for {
-		s = strings.TrimLeft(s, " \t\r\n")
-		if strings.HasPrefix(s, "<#") {
-			end := strings.Index(s, "#>")
-			if end < 0 {
-				break
-			}
-			s = s[end+2:]
-			continue
-		}
-		if strings.HasPrefix(s, "#") {
-			end := strings.IndexByte(s, '\n')
-			if end < 0 {
-				s = ""
-				break
-			}
-			s = s[end+1:]
-			continue
-		}
-		break
-	}
-	low := strings.ToLower(s)
-	if strings.HasPrefix(low, "using ") || strings.HasPrefix(low, "param(") || strings.HasPrefix(low, "param ") ||
-		strings.HasPrefix(low, "param\n") || strings.HasPrefix(low, "param\r") || strings.HasPrefix(low, "[") {
-		return script, false
-	}
-	return psPreamble + script, true
-}
-
-func psEncoded(script string) string {
-	u := utf16.Encode([]rune(script))
-	b := make([]byte, len(u)*2)
-	for i, v := range u {
-		binary.LittleEndian.PutUint16(b[i*2:], v)
-	}
-	return base64.StdEncoding.EncodeToString(b)
+// psCommand builds the text for "-Command". The script travels unchanged as
+// base64 and runs as a script block in the session scope, so line numbers,
+// param and using keep working. (-EncodedCommand is not used: with redirected
+// output it turns error messages into unreadable CLIXML.)
+// The appended check keeps the usual meaning of the exit code: a failing last
+// statement gives 1. Scripts with begin/process/end blocks cannot take it and
+// run as they are.
+func psCommand(script string) string {
+	return psPreamble + "$__tl=[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('" +
+		base64.StdEncoding.EncodeToString([]byte(script)) + "'));" +
+		"try{$__tlb=[ScriptBlock]::Create($__tl+[char]10+'if(-not $?){exit 1}')}catch{$__tlb=$null};" +
+		"if(-not $__tlb){$__tlb=[ScriptBlock]::Create($__tl)};" +
+		"if($__tlb){. $__tlb}else{exit 1}"
 }
 
 // psCapture keeps the beginning and the end of long output. Installation
