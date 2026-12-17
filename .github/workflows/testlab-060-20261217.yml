@@ -93,6 +93,20 @@ jobs:
           $env:E2E_FRESH_HOST = '1'
           & "$tmp\e2e.exe" user "$env:LOCALAPPDATA\Programs\GraetzlTestLab\0.6.0\GraetzlTestLab.exe" "$env:TEMP\tl-user" | Tee-Object artifacts/release-user.txt
           exit $LASTEXITCODE
+      # The result store of artifacts cannot be reached from the workshop session,
+      # so the tested setup and evidence are also written to the job log.
+      - name: Hand over tested files through the log
+        if: always() && matrix.os == 'windows-2025'
+        run: |
+          $files = @(Get-ChildItem artifacts -File | Where-Object { $_.Name -like '*Setup*.exe' -or $_.Extension -in '.png', '.txt' })
+          foreach ($f in $files) {
+            $z = "$env:RUNNER_TEMP\$($f.Name).xz"
+            7z a -txz -mx=9 $z $f.FullName | Out-Null
+            "@@FILE $($f.Name) $((Get-FileHash $f.FullName).Hash.ToLowerInvariant())"
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($z))
+            for ($i = 0; $i -lt $b.Length; $i += 16000) { "@@D " + $b.Substring($i, [Math]::Min(16000, $b.Length - $i)) }
+            "@@END"
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:

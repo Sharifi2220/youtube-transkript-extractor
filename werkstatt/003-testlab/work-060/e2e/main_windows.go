@@ -128,6 +128,34 @@ func limited() syscall.Token {
 	if ok == 0 {
 		must(e)
 	}
+	// A normal user's token also owns what it creates and may open it again. An
+	// elevated host token names the Administrators group for both, which the
+	// limited copy no longer has.
+	user, e := own.GetTokenUser()
+	must(e)
+	set := func(class uintptr, p unsafe.Pointer, n uintptr) {
+		ok, _, e := adv.NewProc("SetTokenInformation").Call(uintptr(low), class, uintptr(p), n)
+		if ok == 0 {
+			must(e)
+		}
+	}
+	owner := user.User.Sid
+	set(4, unsafe.Pointer(&owner), unsafe.Sizeof(owner))
+	name, e := user.User.Sid.String()
+	must(e)
+	sddl, e := syscall.UTF16PtrFromString("D:(A;;GA;;;" + name + ")(A;;GA;;;SY)")
+	must(e)
+	var descriptor, dacl uintptr
+	var present, defaulted uint32
+	ok, _, e = adv.NewProc("ConvertStringSecurityDescriptorToSecurityDescriptorW").Call(uintptr(unsafe.Pointer(sddl)), 1, uintptr(unsafe.Pointer(&descriptor)), 0)
+	if ok == 0 {
+		must(e)
+	}
+	ok, _, e = adv.NewProc("GetSecurityDescriptorDacl").Call(descriptor, uintptr(unsafe.Pointer(&present)), uintptr(unsafe.Pointer(&dacl)), uintptr(unsafe.Pointer(&defaulted)))
+	if ok == 0 || present == 0 {
+		must(e)
+	}
+	set(6, unsafe.Pointer(&dacl), unsafe.Sizeof(dacl))
 	return low
 }
 

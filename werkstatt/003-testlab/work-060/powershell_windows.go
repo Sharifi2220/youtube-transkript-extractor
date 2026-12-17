@@ -84,7 +84,7 @@ func runPS(ctx context.Context, j Job, raw []byte, outputDir string) Result {
 	}
 	job, _, e := kernel32.NewProc("CreateJobObjectW").Call(0, 0)
 	if job == 0 {
-		return fail(e.Error())
+		return fail("CreateJobObject: " + e.Error())
 	}
 	defer syscall.CloseHandle(syscall.Handle(job))
 	// JOBOBJECT_EXTENDED_LIMIT_INFORMATION, x64, flags at offset 16.
@@ -92,12 +92,12 @@ func runPS(ctx context.Context, j Job, raw []byte, outputDir string) Result {
 	limits[17] = 0x20 // JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x2000
 	ok, _, e := kernel32.NewProc("SetInformationJobObject").Call(job, 9, uintptr(unsafe.Pointer(&limits[0])), uintptr(len(limits)))
 	if ok == 0 {
-		return fail(e.Error())
+		return fail("SetInformationJobObject: " + e.Error())
 	}
 	sa := syscall.SecurityAttributes{Length: uint32(unsafe.Sizeof(syscall.SecurityAttributes{})), InheritHandle: 1}
 	var read, write syscall.Handle
 	if e = syscall.CreatePipe(&read, &write, &sa, 0); e != nil {
-		return fail(e.Error())
+		return fail("CreatePipe: " + e.Error())
 	}
 	defer func() {
 		if read != 0 {
@@ -115,7 +115,7 @@ func runPS(ctx context.Context, j Job, raw []byte, outputDir string) Result {
 	nulName, _ := syscall.UTF16PtrFromString("NUL")
 	stdin, e := syscall.CreateFile(nulName, syscall.GENERIC_READ, syscall.FILE_SHARE_READ|syscall.FILE_SHARE_WRITE, &sa, syscall.OPEN_EXISTING, 0, 0)
 	if e != nil {
-		return fail(e.Error())
+		return fail("Open NUL: " + e.Error())
 	}
 	defer syscall.CloseHandle(stdin)
 	si := syscall.StartupInfo{Cb: uint32(unsafe.Sizeof(syscall.StartupInfo{})), Flags: 0x100, StdInput: stdin, StdOutput: write, StdErr: write}
@@ -123,7 +123,7 @@ func runPS(ctx context.Context, j Job, raw []byte, outputDir string) Result {
 	app, _ := syscall.UTF16PtrFromString(exe)
 	command, _ := syscall.UTF16PtrFromString(syscall.EscapeArg(exe) + " -NoProfile -NonInteractive -OutputFormat Text -Command " + syscall.EscapeArg(psCommand(j.Script)))
 	if e = syscall.CreateProcess(app, command, nil, nil, true, 0x08000004, nil, nil, &si, &pi); e != nil {
-		return fail(e.Error())
+		return fail("CreateProcess " + exe + ": " + e.Error())
 	}
 	defer syscall.CloseHandle(pi.Process)
 	defer syscall.CloseHandle(pi.Thread)
