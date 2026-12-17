@@ -65,7 +65,7 @@ foreach ($log in $logs) {
 
 Section 'WINGET'
 if (Get-Command winget) {
-    if ($Name) { winget list --name $Name --source winget --disable-interactivity | Where-Object { $_ -match '\w' } | Select-Object -First 15 }
+    if ($Name) { winget list --name $Name --source winget --disable-interactivity | Where-Object { $_ -match '\w' -and $_ -notmatch '[\u2580-\u259F]' } | Select-Object -First 15 }
     else { "winget $(winget --version)" }
 } else { 'winget not found' }
 Section 'END'
