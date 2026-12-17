@@ -131,12 +131,29 @@ func limited() syscall.Token {
 	return low
 }
 
-var standard bool
+var standard, controlDone bool
+
+// control starts Windows PowerShell with the same limited token but without
+// TestLab. If that already fails, the test host is the limit, not TestLab.
+func control() {
+	controlDone = true
+	c := exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe"), "-NoProfile", "-NonInteractive", "-Command", "'control-ok'")
+	c.SysProcAttr = &syscall.SysProcAttr{Token: limited()}
+	out, e := c.CombinedOutput()
+	fmt.Printf("      control without TestLab: %q %v\n", strings.TrimSpace(string(out)), e)
+	if !strings.Contains(string(out), "control-ok") {
+		fmt.Println("OPEN  PowerShell does not start with a limited token on this test host")
+		finish()
+	}
+}
 
 func start() {
 	app = exec.Command(exe)
 	if standard {
 		app.SysProcAttr = &syscall.SysProcAttr{Token: limited()}
+	}
+	if standard && !controlDone {
+		control()
 	}
 	must(app.Start())
 	ok := wait(30*time.Second, func() bool { return mainWindow() != 0 || dialog() != 0 })
@@ -179,6 +196,7 @@ func quit() {
 
 type result struct {
 	Status  string            `json:"status"`
+	Code    int               `json:"exit_code"`
 	Details map[string]string `json:"details"`
 }
 
@@ -374,6 +392,9 @@ func main() {
 	check(strings.Contains(saved(), `"pathmap_approved": true`), "settings from 0.5.0 are kept")
 
 	if standard {
+		if !(ok && r.Status == "PASSED") {
+			fmt.Println("      first job:", r.Code, r.Details["reason"], r.Details["output_bytes"])
+		}
 		r, ok = await(job(isAdmin, false), 30*time.Second)
 		check(ok && r.Status == "PASSED" && strings.Contains(text(r), "False"), "release build runs without administrator rights: %s %q", r.Status, text(r))
 		quit()
