@@ -1,8 +1,21 @@
-# TranscriptFlow – Grätzl Smart Tools
+# Grätzl Smart Tools
+
+Zwei kostenlose Open-Source-Werkzeuge von Grätzl Haustechnik, Wien / two free open-source tools:
+
+| Werkzeug | Quellcode | Verwenden |
+|---|---|---|
+| **Erbrechner** für Österreich | [erbrechner/](erbrechner/) | [Online öffnen](https://graetzl-haustechnik.at/erbrechner/) |
+| **Video zu Text** (TranscriptFlow) 0.5.0 beta für Windows | [video-zu-text/](video-zu-text/) | [Herunterladen](https://graetzl-haustechnik.at/werkzeuge/video-zu-text/) |
+
+MIT-Lizenz. Ohne Gewährleistung, Nutzung auf eigene Verantwortung.
+
+---
+
+# TranscriptFlow – ältere Versionen / older versions
 
 **Grätzl Haustechnik · Wien · Technik, die hält.**
 
-## Windows download – TranscriptFlow 0.4.5 (14 December 2026)
+## Older Windows download – TranscriptFlow 0.4.5 (14 December 2026)
 
 [**Download Windows installer (64-bit)**](https://github.com/Sharifi2220/youtube-transkript-extractor/raw/download/transcriptflow-v0.4.5/TranscriptFlow-Setup-v0.4.5-x64.exe) · [Installation and checksum / Installation und Prüfsumme](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/download/transcriptflow-v0.4.5) · [Source and build documentation / Quellcode für Entwickler](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/preview/transcriptflow-v0.4.5)
 
@@ -30,7 +43,7 @@
 
 Unzip, read WINDOWS_SETUP.md and run SETUP_WINDOWS.cmd when ready. This preview is not a Windows-certified installer: no built Setup.exe or final physical Windows acceptance. The HTML prototype works locally with imported text/subtitles and sample data; it does not retrieve YouTube captions online. No live web service is deployed.
 
-**Related work:** Grätzl Smart Tools is a proposed family of free tools, including TranscriptFlow and ErbFlow (inheritance simulator, not publicly released; legal/technical review pending). [Prime Discovery Lab](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/research/prime-discovery-lab/research/prime-discovery-lab) is separate experimental research, not a component of the app.
+**Related work:** Grätzl Smart Tools is a proposed family of free tools, including TranscriptFlow and [Erbrechner](erbrechner/) (formerly ErbFlow, inheritance calculator). [Prime Discovery Lab](https://github.com/Sharifi2220/youtube-transkript-extractor/tree/research/prime-discovery-lab/research/prime-discovery-lab) is separate experimental research, not a component of the app.
 
 The existing v0.1.6-dev source prerelease remains available below. See [preview PR #3](https://github.com/Sharifi2220/youtube-transkript-extractor/pull/3) for the open review.
 

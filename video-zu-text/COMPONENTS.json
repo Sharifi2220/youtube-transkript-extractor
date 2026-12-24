@@ -1,0 +1,82 @@
+{
+ "transcriptflow": "0.5.0-beta",
+ "components": [
+  {
+   "name": "python",
+   "version": "3.14.11",
+   "file": "py.nupkg",
+   "sha256": "8a4fa1ea5416120d30b6488ac4757cd0ccca3f132e3b7da22d696ccad30090ae",
+   "source": "nuget.org"
+  },
+  {
+   "name": "brotli",
+   "version": "1.2.1",
+   "file": "brotli-1.2.1-cp314-cp314-win_amd64.whl",
+   "sha256": "972a2e19dbaab47d0aa77c1d07f71c930bdc53538f2b33decc905e92a4be5cbd",
+   "source": "pypi.org"
+  },
+  {
+   "name": "certifi",
+   "version": "2026.11.20",
+   "file": "certifi-2026.11.20-py3-none-any.whl",
+   "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+   "source": "pypi.org"
+  },
+  {
+   "name": "charset_normalizer",
+   "version": "3.5.3",
+   "file": "charset_normalizer-3.5.3-cp314-cp314-win_amd64.whl",
+   "sha256": "b66a0e045cf859d7418f26a554509b65f21ebb6d90a95152460781939e8264f4",
+   "source": "pypi.org"
+  },
+  {
+   "name": "deno",
+   "version": "2.9.10",
+   "file": "deno-2.9.10-py3-none-win_amd64.whl",
+   "sha256": "d3adbccdb1e5e33d3ba738f75ae9ad690957dd82da461510a87cee5131042b66",
+   "source": "pypi.org"
+  },
+  {
+   "name": "idna",
+   "version": "3.22",
+   "file": "idna-3.22-py3-none-any.whl",
+   "sha256": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4",
+   "source": "pypi.org"
+  },
+  {
+   "name": "pypdf",
+   "version": "7.4.2",
+   "file": "pypdf-7.4.2-py3-none-any.whl",
+   "sha256": "50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7",
+   "source": "pypi.org"
+  },
+  {
+   "name": "requests",
+   "version": "2.34.2",
+   "file": "requests-2.34.2-py3-none-any.whl",
+   "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+   "source": "pypi.org"
+  },
+  {
+   "name": "urllib3",
+   "version": "2.8.1",
+   "file": "urllib3-2.8.1-py3-none-any.whl",
+   "sha256": "12e17a1ecf5a4b92c85b50e43c624b039033bf0ffadb98f77cd8e53fa57b0435",
+   "source": "pypi.org"
+  },
+  {
+   "name": "yt_dlp",
+   "version": "2026.12.12",
+   "file": "yt_dlp-2026.12.12-py3-none-any.whl",
+   "sha256": "76b13e5485f34841bf10807be1103bb9d8e0551c0aef9aedbfd0e8eb69d9d974",
+   "source": "pypi.org"
+  },
+  {
+   "name": "yt_dlp_ejs",
+   "version": "0.9.0",
+   "file": "yt_dlp_ejs-0.9.0-py3-none-any.whl",
+   "sha256": "26645e3c6ef8cf9fe1ecd99fbbc56c4e2571ee00d0e405bf042b8ceeed55659b",
+   "source": "pypi.org"
+  }
+ ]
+}

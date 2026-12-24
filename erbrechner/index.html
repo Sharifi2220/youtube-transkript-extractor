@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Erbrechner für Österreich</title>
+    <link rel="stylesheet" href="./src/erbflow.css" />
+    <style>
+      :root { --ink: #1E2328; --paper: #FAFAF8; --line-dark: #C9CFD4; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font-family: Barlow, Arial, sans-serif; }
+      .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+    </style>
+  </head>
+  <body>
+    <main class="ef-page"><div class="wrap"><div class="ef" id="erbflow"></div></div></main>
+    <script type="module">
+      import { mount, startHtml } from './src/ui.ts';
+      const root = document.getElementById('erbflow');
+      root.innerHTML = startHtml();
+      mount(root);
+    </script>
+  </body>
+</html>

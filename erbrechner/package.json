@@ -1,0 +1,15 @@
+{
+  "name": "erbrechner-oesterreich",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base ./",
+    "test": "node --test test/erbflow.test.mjs"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}
